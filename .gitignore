@@ -1,0 +1,7 @@
+node_modules
+dist
+*.log
+.DS_Store
+apps/web/src-tauri/target
+apps/web/src-tauri/gen
+apps/web/src-tauri/cli/boardpond.js

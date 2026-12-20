@@ -1,0 +1,114 @@
+# Boardpond
+
+A local-first project board with notes. It runs as a desktop app (Tauri 2) or in the browser. There are no accounts and no server: all data stays on your machine.
+
+![Boardpond board view](docs/screenshot.png)
+
+## Features
+
+**Projects and stories**
+- Keep as many projects as you like and switch between them from the menu at the top of the sidebar.
+- Every story gets a short ID based on the project, like `WEB-12`. IDs are never reused.
+- Stories can have a type (task, feature, bug, improvement), a priority, labels, a due date and a rich description.
+- Break a bigger story into sub tasks and tick them off as you go.
+- Attach images and files to a story, or just paste a screenshot.
+- Type `@` in any description or note to link to another story, epic or note.
+
+**Planning your work**
+- Rank upcoming work in the Backlog, then send it to the board with one click.
+- Drag cards between columns on the Board. Rename columns or add your own, like "Review".
+- Group related stories into Epics with a deadline and a progress bar.
+- Filter by label, priority, type or epic, or just search.
+- Select several stories at once to move, label or archive them together.
+- Archive finished work instead of deleting it. You can restore it at any time.
+
+**Notes**
+- Each project has its own notes, with a full block editor.
+- Pin the important ones and export any note as Markdown or PDF.
+
+**Everything else**
+- Light and dark themes.
+- Back up all your data to a JSON file and import it again.
+- Install plugins to add new pages and actions (see [PLUGINS.md](PLUGINS.md)).
+- Use it from the terminal or from AI agents like Claude through the built-in CLI and MCP server.
+- Handy shortcuts: `N` creates something new, `/` searches, `⌘1`/`⌘2`/`⌘3` switch between Board, Epics and Notes.
+
+## Running it locally
+
+You'll need:
+- [Node.js](https://nodejs.org/) 22 or newer
+- [pnpm](https://pnpm.io/installation) 10 or newer (`npm install -g pnpm`)
+- For the desktop app only: [Rust](https://rustup.rs/) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS
+
+Then:
+
+```bash
+git clone git@github.com:subtirelumihail/boardpond.git
+cd boardpond
+pnpm install
+```
+
+Start the app in your browser:
+
+```bash
+pnpm dev             # opens on http://localhost:1420
+```
+
+Or run it as a desktop app:
+
+```bash
+pnpm desktop         # first run compiles the Rust side, so it takes a few minutes
+```
+
+The first time it opens you'll see a sample "Website" project with a few stories, so there's something to click around in.
+
+Other useful commands:
+
+```bash
+pnpm build           # static web build in apps/web/dist (host it anywhere)
+pnpm desktop:build   # native installer (.app/.dmg on macOS)
+pnpm typecheck       # type-check every package
+pnpm cli:build       # build the CLI, then run it with: pnpm cli <command>
+```
+
+## Command line and AI agents
+
+The desktop app is also the CLI. Started with arguments, it runs the command and exits with no window, so users don't need Node.js or a separate download.
+
+- **Settings → Command line & AI agents → Install command** puts `boardpond` on the PATH:
+  - **macOS:** `/usr/local/bin`, after asking for your password once.
+  - **Linux:** `~/.local/bin`.
+  - **Windows:** adds the app's folder to the user PATH.
+- Without installing it, call it by its full path. On Mac: `/Applications/Boardpond.app/Contents/Helpers/boardpond`.
+- `boardpond mcp` starts an MCP server: `claude mcp add boardpond -- boardpond mcp`.
+- The open app reloads within about a second when the CLI changes data.
+
+```bash
+boardpond help                   # full reference
+boardpond project create "Mobile App" --key APP
+boardpond epic create "Onboarding" --project APP --due 2027-02-01
+boardpond story add "Build sign-up screen" --project APP --epic Onboarding --labels Frontend --priority high
+boardpond story move APP-1 doing
+boardpond story list --project APP --json
+```
+
+See [AGENTS.md](AGENTS.md) for agent rules. Data from the browser version stays in browser storage, so the CLI can't see it.
+
+**How it works:** all CLI logic is TypeScript in `packages/cli`, built on `packages/core`, the same code the app uses. It's bundled to `apps/web/src-tauri/cli/boardpond.js` and compiled into the executable. `src-tauri/src/cli.rs` runs it on QuickJS (`rquickjs`, about 1 MB) and gives it files, stdin/stdout and environment variables. During development, `pnpm cli:build && pnpm cli <command>` runs the same code on Node.js.
+
+## Plugins
+
+See [PLUGINS.md](PLUGINS.md). In short: a plugin is a folder or GitHub repo with `boardpond-plugin.json` and one bundled ES module exporting `activate(ctx)`. To write your own, start from the [plugin template](https://github.com/subtirelumihail/boardpond-plugin-template).
+
+Official plugins:
+- [GitHub Sync](https://github.com/subtirelumihail/boardpond-plugin-github-sync): share a project through a GitHub repo. Stories become issues, epics become milestones.
+- [Google Drive Sync](https://github.com/subtirelumihail/boardpond-plugin-google-sync): back up and sync your boards to your own Google Drive.
+
+To install one, open **Plugins** in the app and paste its repo, like `subtirelumihail/boardpond-plugin-github-sync`.
+
+## Where data lives
+
+| Platform | Storage |
+| --- | --- |
+| Desktop | `~/Library/Application Support/app.boardpond.desktop/boardpond_data.json` (macOS). It is written atomically. Plugins: `boardpond_plugins.json`, and `boardpond_plugin-data_<id>.json` for each plugin's settings. |
+| Web | The browser's IndexedDB, with persistent storage requested |

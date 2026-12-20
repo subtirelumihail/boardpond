@@ -1,0 +1,18 @@
+{
+  "name": "boardpond",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @boardpond/web dev",
+    "build": "pnpm --filter @boardpond/web build",
+    "preview": "pnpm --filter @boardpond/web preview",
+    "desktop": "pnpm --filter @boardpond/web tauri dev",
+    "desktop:build": "pnpm --filter @boardpond/web tauri build",
+    "typecheck": "pnpm -r typecheck",
+    "cli": "node packages/cli/dist/boardpond.mjs",
+    "cli:build": "pnpm --filter @boardpond/cli build",
+    "plugin:types": "node scripts/build-plugin-types.mjs",
+    "cli:install": "pnpm --filter @boardpond/cli build && npm install -g ./packages/cli"
+  }
+}

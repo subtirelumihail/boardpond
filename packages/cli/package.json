@@ -1,0 +1,25 @@
+{
+  "name": "@boardpond/cli",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Command-line interface for Boardpond (works on the desktop app's local data file)",
+  "type": "module",
+  "bin": {
+    "boardpond": "dist/boardpond.mjs",
+    "bp": "dist/boardpond.mjs"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "esbuild src/node.ts --bundle --platform=node --target=node18 --format=esm --outfile=dist/boardpond.mjs --banner:js=\"#!/usr/bin/env node\" && chmod +x dist/boardpond.mjs && pnpm build:embedded",
+    "typecheck": "tsc --noEmit",
+    "build:embedded": "esbuild src/embedded.ts --bundle --format=iife --target=es2022 --platform=neutral --main-fields=module,main --outfile=../../apps/web/src-tauri/cli/boardpond.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "~5.9.0",
+    "@boardpond/core": "workspace:*"
+  }
+}
