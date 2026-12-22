@@ -63,8 +63,11 @@ jobs:
 
           See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) for earlier versions.
           EOF
-          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Boardpond $GITHUB_REF_NAME" --notes-file notes.md
-          id=$(gh api "repos/${{ github.repository }}/releases" --jq ".[] | select(.tag_name == \"$GITHUB_REF_NAME\") | .id" | head -1)
+          # Created through the API, which returns the draft's id (the build jobs upload to it).
+          id=$(gh api "repos/${{ github.repository }}/releases" \
+            -f tag_name="$GITHUB_REF_NAME" -f name="Boardpond $GITHUB_REF_NAME" -F body=@notes.md -F draft=true --jq .id)
+          if [ -z "$id" ]; then echo "::error::Could not create the draft release"; exit 1; fi
+          echo "Draft release $id"
           echo "id=$id" >> "$GITHUB_OUTPUT"
 
   build:
@@ -174,12 +177,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Publish the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # By id: a draft can't be looked up by its tag.
+        run: gh api -X PATCH "repos/${{ github.repository }}/releases/${{ needs.prepare.outputs.release_id }}" -F draft=false -f make_latest=true --jq .html_url
+
       - name: Add version-free download links
         env:
           GH_TOKEN: ${{ github.token }}
         run: scripts/stable-assets.sh "$GITHUB_REF_NAME" "${{ github.repository }}"
-
-      - name: Publish the draft
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release edit "$GITHUB_REF_NAME" --repo "${{ github.repository }}" --draft=false --latest
