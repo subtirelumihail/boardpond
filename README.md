@@ -109,6 +109,10 @@ pnpm cli:build       # build the CLI, then run it with: pnpm cli <command>
 
 The tag starts the [Release workflow](.github/workflows/release.yml). It builds the Mac (universal, signed and notarized), Windows and Linux apps and publishes them as a GitHub release, with that version's changelog as the notes. To try a build without releasing, run the workflow by hand from the Actions tab: the installers are kept as workflow artifacts.
 
+## Website
+
+[boardpond.com](https://boardpond.com) is built from [`site/`](site) and deployed to GitHub Pages. See [site/README.md](site/README.md).
+
 ## Command line and AI agents
 
 The desktop app is also the CLI. Started with arguments, it runs the command and exits with no window, so users don't need Node.js or a separate download.
