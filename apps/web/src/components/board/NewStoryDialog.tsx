@@ -25,7 +25,7 @@ function Inner({ initialColumn, initialEpic }: { initialColumn?: string; initial
       // On the Backlog page new stories go to the backlog; elsewhere to the first To Do column.
       (project.columns.find((c) => c.kind === (actions().data.settings.boardView === 'backlog' ? 'backlog' : 'todo')) ?? project.columns[0]).id,
   );
-  const [type, setType] = useState<StoryType>('task');
+  const [type, setType] = useState<StoryType>(project.defaultStoryType ?? 'task');
   const [priority, setPriority] = useState<Priority>('none');
   const [labelIds, setLabelIds] = useState<string[]>([]);
   const [epicId, setEpicId] = useState<string | null>(initialEpic ?? null);

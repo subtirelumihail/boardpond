@@ -141,9 +141,9 @@ function parsePriority(v: string): Priority {
   const p = PRIORITIES.find((x) => x.value === v.toLowerCase());
   return p ? p.value : fail(`--priority must be one of: ${PRIORITIES.map((x) => x.value).join(', ')}`);
 }
-function parseType(v: string): StoryType {
+function parseType(v: string, flagName = '--type'): StoryType {
   const t = STORY_TYPES.find((x) => x.value === v.toLowerCase());
-  return t ? t.value : fail(`--type must be one of: ${STORY_TYPES.map((x) => x.value).join(', ')}`);
+  return t ? t.value : fail(`${flagName} must be one of: ${STORY_TYPES.map((x) => x.value).join(', ')}`);
 }
 
 /* ------------------------------------------------------------------ */
@@ -210,6 +210,7 @@ function projectOut(c: Ctx, p: Project) {
     key: p.key,
     name: p.name,
     color: p.color,
+    defaultType: p.defaultStoryType ?? 'task',
     nextStoryId: `${p.key}-${p.nextNumber}`,
     columns: p.columns.map((col) => ({ name: col.name, type: col.kind, stories: stories.filter((s) => s.columnId === col.id && !s.archivedAt).length })),
     labels: p.labels.map((l) => ({ name: l.name, color: l.color })),
@@ -301,7 +302,8 @@ const commands: Record<string, Record<string, Handler>> = {
       const p = findProject(c, ref ?? flag(c, 'project'));
       const key = flag(c, 'key');
       if (key && !c.s.isKeyAvailable(key, p.id)) fail(`Key "${sanitizeKey(key)}" is invalid or already used`);
-      c.s.updateProject(p.id, { name: flag(c, 'name'), key, color: flag(c, 'color') });
+      const defaultType = flag(c, 'default-type');
+      c.s.updateProject(p.id, { name: flag(c, 'name'), key, color: flag(c, 'color'), defaultStoryType: defaultType ? parseType(defaultType, '--default-type') : undefined });
       const fresh = c.s.data.projects.find((x) => x.id === p.id)!;
       print(c, projectOut(c, fresh), () => `Updated project ${fresh.key} (${fresh.name})`);
     },

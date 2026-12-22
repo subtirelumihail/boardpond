@@ -37,6 +37,8 @@ export interface Project {
   nextNumber: number;
   columns: Column[];
   labels: Label[];
+  /** Type given to new stories when none is picked. Missing means 'task'. */
+  defaultStoryType?: StoryType;
   order: number;
   createdAt: number;
   updatedAt: number;

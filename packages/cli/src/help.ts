@@ -16,7 +16,7 @@ PROJECTS
   project list
   project show [KEY]
   project create "Name" [--key KEY] [--color #hex]
-  project update KEY [--name "New name"] [--key NEW] [--color #hex]
+  project update KEY [--name "New name"] [--key NEW] [--color #hex] [--default-type feature]
   project delete KEY --yes
 
 STORIES

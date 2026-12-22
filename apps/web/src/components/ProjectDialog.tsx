@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { LABEL_COLORS, PROJECT_COLORS, sanitizeKey, suggestKey, type ColumnKind } from '@boardpond/core';
+import { TypePicker } from './board/StoryFields';
 import { actions, useApp } from '../store';
 import { setView, useUi, type ProjectDialogTab } from '../ui';
 import { Modal } from './ui/Modal';
@@ -153,6 +154,13 @@ function EditProject({ projectId, initialTab, onClose }: { projectId: string; in
           <div className="form-row">
             <span className="form-label">Color</span>
             <ColorSwatches colors={PROJECT_COLORS} value={project.color} onChange={(color) => a.updateProject(project.id, { color })} />
+          </div>
+          <div className="form-row">
+            <span className="form-label">Default story type</span>
+            <div className="key-row">
+              <TypePicker value={project.defaultStoryType ?? 'task'} onChange={(defaultStoryType) => a.updateProject(project.id, { defaultStoryType })} />
+              <span className="form-hint">New stories start as this type. You can still change it on each story.</span>
+            </div>
           </div>
           <div className="danger-zone">
             <div>

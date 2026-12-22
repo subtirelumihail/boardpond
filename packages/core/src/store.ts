@@ -44,7 +44,7 @@ export interface AppState {
   // projects
   isKeyAvailable(key: string, exceptProjectId?: string): boolean;
   createProject(input: NewProjectInput): Project;
-  updateProject(id: string, patch: Partial<Pick<Project, 'name' | 'key' | 'color'>>): void;
+  updateProject(id: string, patch: Partial<Pick<Project, 'name' | 'key' | 'color' | 'defaultStoryType'>>): void;
   deleteProject(id: string): void;
 
   // columns
@@ -352,7 +352,7 @@ export function createAppStore(storage: StorageAdapter, opts: { key?: string; sa
           epicId: parent?.epicId ?? null,
           parentId: null,
           archivedAt: null,
-          type: 'task',
+          type: project.defaultStoryType ?? 'task',
           priority: 'none',
           labelIds: [],
           attachments: [],
