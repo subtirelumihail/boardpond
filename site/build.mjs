@@ -262,7 +262,7 @@ const home = () =>
 <section class="hero">
   <div class="wrap hero-copy">
     <h1>Plan it. Track it. Ship it.</h1>
-    <p class="lead">A project board with notes that lives on your computer.</p>
+    <p class="lead">Tasks, notes and sketches in one place. On your computer, not someone’s cloud.</p>
     ${downloadButtons('btn-lg')}
     <p class="muted small hero-meta">Version ${VERSION} for <a href="${dl(DOWNLOADS.mac.file)}">Mac</a>, <a href="${dl(DOWNLOADS.windows.file)}">Windows</a> and <a href="${dl(DOWNLOADS.linux.file)}">Linux</a> · <a href="${REPO}/releases">What’s new</a></p>
     <p class="hero-gh"><a href="${REPO}">${I.github}<span>View the code on GitHub</span></a></p>
