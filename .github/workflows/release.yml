@@ -78,7 +78,9 @@ jobs:
       matrix:
         include:
           - name: macOS
-            runner: macos-latest
+            # Intel runner: GitHub's Apple silicon runners are often out of capacity. It still
+            # builds the universal app (Apple silicon and Intel) by cross-compiling.
+            runner: macos-15-intel
             args: --target universal-apple-darwin
             bundle: apps/web/src-tauri/target/universal-apple-darwin/release/bundle
           - name: Windows
