@@ -24,6 +24,7 @@ A local-first project board with notes. It runs as a desktop app (Tauri 2) or in
 
 **Notes**
 - Each project has its own notes, with a full block editor.
+- Type `/drawing` to sketch a quick prototype or diagram right inside a note.
 - Pin the important ones and export any note as Markdown or PDF.
 
 **Everything else**

@@ -9,7 +9,7 @@
  *   [WEB-12](#pb:story/<id or WEB-12>)   [Payments](#pb:epic/<id or name>)   [Ideas](#pb:note/<id or title>)
  * so it reads as plain text on GitHub, and turns back into a reference when parsed.
  */
-import { BlockNoteSchema, defaultInlineContentSpecs } from '@blocknote/core';
+import { BlockNoteSchema, defaultBlockSpecs, defaultInlineContentSpecs } from '@blocknote/core';
 import { createReactInlineContentSpec, SuggestionMenuController, type DefaultReactSuggestionItem } from '@blocknote/react';
 import { FileText, Flag, SquareCheck } from 'lucide-react';
 import type { AppData, Epic, Note, Story } from '@boardpond/core';
@@ -17,6 +17,7 @@ import { actions, useApp } from '../store';
 import { openStoryInProject, setView, useUi } from '../ui';
 import { cx } from '../lib/format';
 import { setReferenceResolver } from '../lib/blocks';
+import { DrawingBlock } from './notes/drawing';
 
 export type RefKind = 'story' | 'epic' | 'note';
 
@@ -142,6 +143,12 @@ export const Reference = createReactInlineContentSpec(
 
 /** The editor schema used everywhere (descriptions and notes): the defaults plus references. */
 export const editorSchema = BlockNoteSchema.create({
+  inlineContentSpecs: { ...defaultInlineContentSpecs, reference: Reference },
+});
+
+/** Notes also have drawings. */
+export const noteSchema = BlockNoteSchema.create({
+  blockSpecs: { ...defaultBlockSpecs, drawing: DrawingBlock() },
   inlineContentSpecs: { ...defaultInlineContentSpecs, reference: Reference },
 });
 

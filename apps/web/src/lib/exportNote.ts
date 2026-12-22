@@ -1,4 +1,5 @@
 import type { Content, TDocumentDefinitions } from 'pdfmake/interfaces';
+import { drawingToSvg } from '../components/notes/drawing';
 import { cellContent, inlineToText, referenceToText, type AnyBlock, type Inline, type InlineLink, type InlineText } from './blocks';
 
 /* ---------------------------------- Markdown --------------------------------- */
@@ -158,6 +159,8 @@ function convertBlock(b: AnyBlock): Content[] {
       if (caption) parts.push({ text: caption, italics: true, color: '#77777f', fontSize: 9.5, alignment: 'center', margin: [0, 0, 0, 8] } as Content);
       return parts;
     }
+    case 'drawing':
+      return [{ svg: drawingToSvg(b.props?.data, Number(b.props?.height) || 360), fit: [515, 600], alignment: 'center', margin: [0, 6, 0, 8] } as Content, ...children];
     case 'video':
     case 'audio':
     case 'file': {

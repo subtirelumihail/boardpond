@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { useCreateBlockNote } from '@blocknote/react';
+import { getDefaultReactSlashMenuItems, SuggestionMenuController, useCreateBlockNote } from '@blocknote/react';
 import { BlockNoteView } from '@blocknote/mantine';
-import type { PartialBlock } from '@blocknote/core';
+import { filterSuggestionItems, type PartialBlock } from '@blocknote/core';
 import { FileDown, FileText, MoreHorizontal, Pin, PinOff } from 'lucide-react';
 import type { Note, Project } from '@boardpond/core';
 import { actions } from '../../store';
@@ -10,7 +10,8 @@ import { blocksToPlainText, type AnyBlock } from '../../lib/blocks';
 import { relativeTime, cx } from '../../lib/format';
 import { useResolvedTheme } from '../../theme';
 import { fileToDataUrl } from '../RichTextEditor';
-import { editorSchema, ReferenceMenu } from '../references';
+import { noteSchema, ReferenceMenu } from '../references';
+import { drawingSlashItem } from './drawing';
 import { exportNoteMarkdown, exportNotePdf, noteContextMenu } from '../../lib/noteActions';
 
 export function NoteEditor({ note, project }: { note: Note; project: Project }) {
@@ -22,7 +23,7 @@ export function NoteEditor({ note, project }: { note: Note; project: Project }) 
 
   const editor = useCreateBlockNote(
     {
-      schema: editorSchema,
+      schema: noteSchema,
       initialContent: note.content.length ? (note.content as PartialBlock[]) : undefined,
       uploadFile: fileToDataUrl,
     },
@@ -101,11 +102,22 @@ export function NoteEditor({ note, project }: { note: Note; project: Project }) 
               }
             }}
           />
-          <BlockNoteView editor={editor} theme={theme} onChange={scheduleSave} className="bn-host">
+          <BlockNoteView editor={editor} theme={theme} onChange={scheduleSave} className="bn-host" slashMenu={false}>
+            <SuggestionMenuController triggerCharacter="/" getItems={async (query) => filterSuggestionItems(slashItems(editor), query)} />
             <ReferenceMenu editor={editor} selfId={note.id} />
           </BlockNoteView>
         </div>
       </div>
     </div>
   );
+}
+
+/** The default "/" menu, with Drawing added at the end of the Media group. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function slashItems(editor: any) {
+  const items = getDefaultReactSlashMenuItems(editor);
+  let at = items.length;
+  for (let i = 0; i < items.length; i++) if (items[i].group === 'Media') at = i + 1;
+  items.splice(at, 0, drawingSlashItem(editor));
+  return items;
 }
