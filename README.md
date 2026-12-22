@@ -1,14 +1,34 @@
-<p align="center"><img src="docs/logo.svg" width="112" alt="Boardpond logo"></p>
+<p align="center">
+  <img src="docs/logo.svg" alt="" width="96" height="96">
+</p>
 
-# Boardpond
+<h1 align="center">Boardpond</h1>
 
-A local-first project board with notes. It runs as a desktop app (Tauri 2) or in the browser. There are no accounts and no server: all data stays on your machine.
+<p align="center"><b>Plan. Track. Ship.</b><br>
+A local-first project board with notes, for Mac, Windows and Linux, with room for your AI agents.</p>
 
-![Boardpond board view](docs/screenshot.png)
+<p align="center">
+  <a href="https://github.com/subtirelumihail/boardpond/releases/latest/download/Boardpond-macOS.dmg">Download for Mac</a> ·
+  <a href="https://github.com/subtirelumihail/boardpond/releases/latest/download/Boardpond-Windows-setup.exe">Windows</a> ·
+  <a href="https://github.com/subtirelumihail/boardpond/releases/latest/download/Boardpond-Linux.AppImage">Linux</a> ·
+  <a href="#running-it-locally">Build from source</a>
+</p>
+
+<p align="center"><img src="docs/screenshot.png" alt="Boardpond: a project's board with To Do, In Progress and Done columns, labels and an epic." width="900"></p>
+
+No accounts and no server. All your data stays on your machine, and you can back it up to a JSON file whenever you like.
 
 ## Download
 
-Get the latest version for macOS, Windows or Linux from the [Releases page](https://github.com/subtirelumihail/boardpond/releases/latest). The Mac app is signed and notarized. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+Get the latest version for your computer:
+
+| Platform | Download |
+| --- | --- |
+| macOS (Apple silicon and Intel) | [Boardpond-macOS.dmg](https://github.com/subtirelumihail/boardpond/releases/latest/download/Boardpond-macOS.dmg) |
+| Windows | [Installer (.exe)](https://github.com/subtirelumihail/boardpond/releases/latest/download/Boardpond-Windows-setup.exe) · [.msi](https://github.com/subtirelumihail/boardpond/releases/latest/download/Boardpond-Windows.msi) |
+| Linux | [.AppImage](https://github.com/subtirelumihail/boardpond/releases/latest/download/Boardpond-Linux.AppImage) · [.deb](https://github.com/subtirelumihail/boardpond/releases/latest/download/Boardpond-Linux.deb) · [.rpm](https://github.com/subtirelumihail/boardpond/releases/latest/download/Boardpond-Linux.rpm) |
+
+These links always point to the newest release, so you can use them on a website too. Older versions are on the [Releases page](https://github.com/subtirelumihail/boardpond/releases), and [CHANGELOG.md](CHANGELOG.md) lists what changed in each one. The Mac app is signed and notarized.
 
 ## Features
 
