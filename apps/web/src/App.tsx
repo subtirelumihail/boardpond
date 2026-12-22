@@ -20,6 +20,7 @@ import { deleteStoriesWithConfirm, duplicateStories } from './components/board/s
 import { isMac, isTauri } from './platform/env';
 import { PluginsView, PluginViewHost } from './components/plugins/PluginsView';
 import { CommandPalette } from './components/CommandPalette';
+import { AboutView } from './components/AboutView';
 
 function isTyping(e: KeyboardEvent) {
   const t = e.target as HTMLElement | null;
@@ -85,7 +86,7 @@ export function App() {
       if (e.key === 'n' || e.key === 'c') {
         e.preventDefault();
         if (ui.view === 'board') useUi.setState({ newStory: {} });
-        else if (ui.view === 'plugins' || ui.view === 'settings' || ui.view.startsWith('plugin:')) return;
+        else if (ui.view === 'plugins' || ui.view === 'settings' || ui.view === 'about' || ui.view.startsWith('plugin:')) return;
         else if (ui.view === 'epics') {
           const ep = actions().createEpic(p.id, { name: 'New epic' });
           useUi.setState({ openEpicId: ep.id });
@@ -125,6 +126,8 @@ export function App() {
         <main className={cx('page', storyOpen && 'with-panel')}>
           {view === 'settings' ? (
             <SettingsView />
+          ) : view === 'about' ? (
+            <AboutView />
           ) : view === 'plugins' ? (
             <PluginsView />
           ) : view.startsWith('plugin:') ? (

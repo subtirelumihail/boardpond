@@ -1100,3 +1100,17 @@ kbd { font-family: var(--font); font-size: 11.5px; min-width: 20px; display: inl
 }
 .drawing-resize { height: 8px; cursor: ns-resize; border-top: 1px solid var(--border); background: var(--column); }
 .drawing-resize:hover { background: var(--accent-soft); }
+
+/* ================================ About ================================ */
+.about-hero { display: flex; gap: 18px; align-items: center; padding: 8px 0 22px; }
+.about-hero img { flex-shrink: 0; filter: drop-shadow(0 6px 14px rgba(67, 56, 202, .25)); }
+.about-hero h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.about-version { font-family: var(--mono); font-size: 12px; color: var(--text-2); margin-top: 2px; }
+.about-tagline { margin: 8px 0 0; color: var(--text-2); max-width: 46ch; }
+.about-update { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.about-update a, .about-text a { color: var(--accent-text); display: inline-flex; align-items: center; gap: 2px; }
+.about-text { margin: 0; color: var(--text-2); }
+.about-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
+.about-link { display: inline-flex; align-items: center; gap: 4px; height: 30px; color: var(--text-2); }
+.about-link:hover { color: var(--accent-text); }
+.about-footer { margin-top: 18px; font-size: 12px; }

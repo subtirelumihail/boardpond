@@ -3,7 +3,7 @@ import { EMPTY_FILTERS, type StoryFilters } from '@boardpond/core';
 import { actions } from './store';
 
 /** 'plugins' is the plugin manager; `plugin:<pluginId>/<viewId>` is a view a plugin registered. */
-export type View = 'board' | 'epics' | 'notes' | 'plugins' | 'settings' | `plugin:${string}`;
+export type View = 'board' | 'epics' | 'notes' | 'plugins' | 'settings' | 'about' | `plugin:${string}`;
 export type ProjectDialogTab = 'general' | 'labels' | 'columns';
 
 interface UiState {
@@ -34,7 +34,7 @@ const VIEW_KEY = 'boardpond:view';
 const savedView = (localStorage.getItem(VIEW_KEY) ?? localStorage.getItem('projectboard:view')) as View | null;
 
 export const useUi = create<UiState>(() => ({
-  view: savedView === 'notes' || savedView === 'epics' || savedView === 'plugins' || savedView === 'settings' || savedView?.startsWith('plugin:') ? savedView : 'board',
+  view: savedView === 'notes' || savedView === 'epics' || savedView === 'plugins' || savedView === 'settings' || savedView === 'about' || savedView?.startsWith('plugin:') ? savedView : 'board',
   openStoryId: null,
   pendingStoryId: null,
   openNoteId: null,

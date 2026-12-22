@@ -5,6 +5,7 @@ import {
   FileText,
   FolderPlus,
   Inbox,
+  Info,
   Layers,
   LayoutGrid,
   List,
@@ -236,6 +237,7 @@ function Palette({ onClose }: { onClose: () => void }) {
     }
     add('Go to', 'go:plugins', <Puzzle size={15} />, 'Plugins', () => setView('plugins'));
     add('Go to', 'go:settings', <Settings size={15} />, 'Settings', () => setView('settings'), `${modKey},`);
+    add('Go to', 'go:about', <Info size={15} />, 'About Boardpond', () => setView('about'));
 
     for (const p of projects.filter((p) => p.id !== project?.id)) {
       commands.push({

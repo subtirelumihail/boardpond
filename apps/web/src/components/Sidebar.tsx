@@ -1,4 +1,4 @@
-import { FileText, Layers, LayoutGrid, Puzzle, Settings } from 'lucide-react';
+import { FileText, Info, Layers, LayoutGrid, Puzzle, Settings } from 'lucide-react';
 import { actions, useApp } from '../store';
 import { setView, useUi } from '../ui';
 import { cx } from '../lib/format';
@@ -65,6 +65,10 @@ export function Sidebar() {
         <button className={cx('nav-main subtle', view === 'settings' && 'active')} onClick={() => setView('settings')}>
           <Settings size={16} />
           <span>Settings</span>
+        </button>
+        <button className={cx('nav-main subtle', view === 'about' && 'active')} onClick={() => setView('about')}>
+          <Info size={16} />
+          <span>About</span>
         </button>
       </div>
     </aside>
