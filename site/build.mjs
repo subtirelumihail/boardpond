@@ -8,6 +8,7 @@
  * The version shown on the site comes from apps/web/package.json, so a release
  * only needs the site to be rebuilt (the Pages workflow does that on each release).
  */
+import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,6 +20,10 @@ const ORIGIN = 'https://boardpond.com';
 const REPO = 'https://github.com/subtirelumihail/boardpond';
 const VERSION = JSON.parse(readFileSync(join(ROOT, 'apps/web/package.json'), 'utf8')).version;
 const TODAY = new Date().toISOString().slice(0, 10);
+/** Cache-busting: the URL changes whenever the file does. */
+const hash = (file) => createHash('sha256').update(readFileSync(join(HERE, 'assets', file))).digest('hex').slice(0, 10);
+const CSS_V = hash('site.css');
+const JS_V = hash('site.js');
 const dl = (file) => `${REPO}/releases/latest/download/${file}`;
 const DOWNLOADS = {
   mac: { label: 'Download for Mac', file: 'Boardpond-macOS.dmg', note: 'Apple silicon and Intel · signed and notarized' },
@@ -92,7 +97,7 @@ function page({ path, title, description, body, jsonLd = [], ogType = 'website' 
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${ORIGIN}/assets/og.png">
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=${VERSION}">
+<link rel="stylesheet" href="/assets/site.css?v=${CSS_V}">
 ${ld}
 </head>
 <body>
@@ -103,7 +108,7 @@ ${ld}
     <nav class="nav" aria-label="Main">${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</nav>
     <div class="top-actions">
       <a class="gh-link" href="${REPO}" aria-label="Boardpond on GitHub">${I.github}<span>GitHub</span></a>
-      <a class="btn btn-primary btn-sm" href="/download/">Download <span class="free-tag">Free</span></a>
+      <a class="btn btn-primary btn-sm" href="/download/">Download</a>
     </div>
   </div>
 </header>
@@ -158,7 +163,7 @@ ${body}
     </div>
   </div>
 </div>
-<script src="/assets/site.js?v=${VERSION}" defer></script>
+<script src="/assets/site.js?v=${JS_V}" defer></script>
 </body>
 </html>
 `;
