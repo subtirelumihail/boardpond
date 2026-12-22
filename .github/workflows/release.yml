@@ -55,11 +55,11 @@ jobs:
           cat >> notes.md <<'EOF'
 
           ### Downloads
-          | Platform | File |
+          | Platform | Download |
           | --- | --- |
-          | macOS (Apple silicon and Intel) | `.dmg` |
-          | Windows | `.msi` or `-setup.exe` |
-          | Linux | `.AppImage`, `.deb` or `.rpm` |
+          | macOS (Apple silicon and Intel) | [Boardpond-macOS.dmg](https://github.com/${{ github.repository }}/releases/latest/download/Boardpond-macOS.dmg) |
+          | Windows | [Installer (.exe)](https://github.com/${{ github.repository }}/releases/latest/download/Boardpond-Windows-setup.exe) · [.msi](https://github.com/${{ github.repository }}/releases/latest/download/Boardpond-Windows.msi) |
+          | Linux | [.AppImage](https://github.com/${{ github.repository }}/releases/latest/download/Boardpond-Linux.AppImage) · [.deb](https://github.com/${{ github.repository }}/releases/latest/download/Boardpond-Linux.deb) · [.rpm](https://github.com/${{ github.repository }}/releases/latest/download/Boardpond-Linux.rpm) |
 
           See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) for earlier versions.
           EOF
@@ -172,6 +172,13 @@ jobs:
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
+      - name: Add version-free download links
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/stable-assets.sh "$GITHUB_REF_NAME" "${{ github.repository }}"
+
       - name: Publish the draft
         env:
           GH_TOKEN: ${{ github.token }}
