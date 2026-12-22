@@ -8,7 +8,7 @@ Add new entries under **Unreleased** as you go. `pnpm release <version>` moves t
 ## [Unreleased]
 
 ### Added
-- An About page (sidebar, under Settings) with the app version, a Check for updates button, the developer and useful links.
+- An About page (sidebar, under Settings) with the app version, a Check for updates button, the developer, useful links and a Buy me a coffee button.
 
 ## [0.1.1] - 2026-12-22
 

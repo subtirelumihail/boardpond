@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { ArrowUpRight, Info, RefreshCw } from 'lucide-react';
+import { ArrowUpRight, Coffee, Info, RefreshCw } from 'lucide-react';
 import { APP_VERSION } from '../plugins/host';
 import { isTauri } from '../platform/env';
 
 const REPO = 'subtirelumihail/boardpond';
 const WEBSITE = 'https://boardpond.com';
+const DONATE = 'https://buymeacoffee.com/mihailsubtirelu';
 
 const LINKS = [
   { label: 'Website', href: WEBSITE },
@@ -96,6 +97,10 @@ export function AboutView() {
             <p className="about-text">
               Made by <a href="https://github.com/subtirelumihail">Subtirelu Mihail</a>. Ideas and bug reports are welcome on GitHub.
             </p>
+            <p className="about-text about-donate-text">Boardpond is free. If it helps you, you can support its development.</p>
+            <a className="btn about-donate" href={DONATE}>
+              <Coffee size={15} /> Buy me a coffee
+            </a>
           </div>
 
           <div className="settings-section">

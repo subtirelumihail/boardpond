@@ -14,6 +14,10 @@ A local-first project board with notes, for Mac, Windows and Linux, with room fo
   <a href="#running-it-locally">Build from source</a>
 </p>
 
+<p align="center">
+  <a href="https://buymeacoffee.com/mihailsubtirelu"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
+</p>
+
 <p align="center"><img src="docs/screenshot.png" alt="Boardpond: a project's board with To Do, In Progress and Done columns, labels and an epic." width="900"></p>
 
 No accounts and no server. All your data stays on your machine, and you can back it up to a JSON file whenever you like.
@@ -108,6 +112,10 @@ pnpm cli:build       # build the CLI, then run it with: pnpm cli <command>
 3. Run `git push --follow-tags`.
 
 The tag starts the [Release workflow](.github/workflows/release.yml). It builds the Mac (universal, signed and notarized), Windows and Linux apps and publishes them as a GitHub release, with that version's changelog as the notes. To try a build without releasing, run the workflow by hand from the Actions tab: the installers are kept as workflow artifacts.
+
+## Support
+
+Boardpond is free. If it saves you time, you can [buy me a coffee](https://buymeacoffee.com/mihailsubtirelu) ☕. It helps keep the app free and updated.
 
 ## Website
 
