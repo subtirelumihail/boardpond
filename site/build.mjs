@@ -101,7 +101,10 @@ ${ld}
   <div class="wrap top-in">
     <a class="brand" href="/" aria-label="Boardpond home"><img src="/assets/logo.svg" alt="" width="30" height="30"><span>Boardpond</span></a>
     <nav class="nav" aria-label="Main">${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</nav>
-    <a class="btn btn-primary btn-sm" href="/download/">Download <span class="free-tag">Free</span></a>
+    <div class="top-actions">
+      <a class="gh-link" href="${REPO}" aria-label="Boardpond on GitHub">${I.github}<span>GitHub</span></a>
+      <a class="btn btn-primary btn-sm" href="/download/">Download <span class="free-tag">Free</span></a>
+    </div>
   </div>
 </header>
 <main id="main">
@@ -257,6 +260,7 @@ const home = () =>
     <p class="lead">A project board with notes that lives on your computer. Free for everyone, no account needed.</p>
     ${downloadButtons('btn-lg')}
     <p class="muted small hero-meta">Version ${VERSION} for <a href="${dl(DOWNLOADS.mac.file)}">Mac</a>, <a href="${dl(DOWNLOADS.windows.file)}">Windows</a> and <a href="${dl(DOWNLOADS.linux.file)}">Linux</a> · <a href="${REPO}/releases">What’s new</a></p>
+    <p class="hero-gh"><a href="${REPO}">${I.github}<span>View the code on GitHub</span></a></p>
   </div>
   <div class="wrap hero-demo">
     ${demoBlock}
