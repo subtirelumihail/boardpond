@@ -176,6 +176,9 @@ jobs:
     needs: [prepare, build]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write # to start the website deploy
     steps:
       - uses: actions/checkout@v4
 
@@ -189,3 +192,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: scripts/stable-assets.sh "$GITHUB_REF_NAME" "${{ github.repository }}"
+
+      # The website shows the latest version, so rebuild it now that the downloads exist.
+      # (A release published with GITHUB_TOKEN doesn't trigger other workflows, but a dispatch does.)
+      - name: Update the website
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main -R "${{ github.repository }}"
