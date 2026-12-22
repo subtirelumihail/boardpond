@@ -1,12 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 100 824 824">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#6e6ae8"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7676ee"/>
       <stop offset="1" stop-color="#4338ca"/>
     </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".14"/>
+      <stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="b">
+      <!-- The B: a rounded stem and two bowls -->
+      <path fill="#fff" d="M358 236 H556 A132 132 0 0 1 556 500 H586 A142 142 0 0 1 586 784 H358 A44 44 0 0 1 314 740 V280 A44 44 0 0 1 358 236 Z"/>
+      <!-- Its two openings, shaped like stacked board cards -->
+      <rect x="406" y="326" width="180" height="100" rx="34" fill="#000"/>
+      <rect x="406" y="530" width="216" height="162" rx="40" fill="#000"/>
+    </mask>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#1e1b6b" flood-opacity=".28"/>
+    </filter>
   </defs>
-  <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#g)"/>
-  <rect x="232" y="264" width="160" height="496" rx="44" fill="#fff" opacity=".95"/>
-  <rect x="432" y="264" width="160" height="360" rx="44" fill="#fff" opacity=".8"/>
-  <rect x="632" y="264" width="160" height="232" rx="44" fill="#fff" opacity=".65"/>
+  <rect x="100" y="100" width="824" height="824" rx="190" fill="url(#bg)"/>
+  <rect x="100" y="100" width="824" height="824" rx="190" fill="url(#shine)"/>
+  <g filter="url(#shadow)">
+    <rect width="1024" height="1024" fill="#fff" mask="url(#b)"/>
+  </g>
+  <!-- A ripple in the lower card: the pond -->
+  <path d="M450 612 q21.5 -18 43 0 t43 0 t43 0" fill="none" stroke="#b4b4ff" stroke-width="15" stroke-linecap="round"/>
 </svg>
