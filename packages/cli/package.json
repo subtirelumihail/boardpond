@@ -1,6 +1,6 @@
 {
   "name": "@boardpond/cli",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "Command-line interface for Boardpond (works on the desktop app's local data file)",
   "type": "module",
