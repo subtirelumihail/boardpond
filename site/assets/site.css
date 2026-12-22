@@ -86,11 +86,6 @@ code { font-family: var(--mono); font-size: .88em; background: var(--bg-alt); bo
 .lead { font-size: 19px; color: var(--text-2); max-width: 36em; }
 .hero .lead { font-size: 21px; margin: 0 auto 30px; max-width: 30em; }
 .hero .dl { justify-content: center; }
-.hero-meta { margin-top: 16px; }
-.hero-meta a { color: var(--muted); }
-.hero-gh { margin: 14px 0 0; }
-.hero-gh a { display: inline-flex; align-items: center; gap: 8px; color: var(--text); font-weight: 600; font-size: 15px; text-decoration: none; padding: 7px 14px; border: 1px solid var(--border); border-radius: 999px; background: rgba(255, 255, 255, .8); }
-.hero-gh a:hover { border-color: #cfcfe0; background: #fff; }
 .hero-demo { max-width: 1080px; margin-top: 56px; padding-bottom: 72px; }
 
 .demo { min-width: 0; }
