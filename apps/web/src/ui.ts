@@ -26,6 +26,8 @@ interface UiState {
   revealedStoryIds: string[];
   /** Board column whose name is being edited inline. */
   renamingColumnId: string | null;
+  /** Command palette (⌘K). */
+  paletteOpen: boolean;
 }
 
 const VIEW_KEY = 'boardpond:view';
@@ -46,6 +48,7 @@ export const useUi = create<UiState>(() => ({
   visibleStoryIds: [],
   revealedStoryIds: [],
   renamingColumnId: null,
+  paletteOpen: false,
 }));
 
 useUi.subscribe((s) => localStorage.setItem(VIEW_KEY, s.view));

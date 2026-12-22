@@ -31,6 +31,7 @@ A local-first project board with notes. It runs as a desktop app (Tauri 2) or in
 - Back up all your data to a JSON file and import it again.
 - Install plugins to add new pages and actions (see [PLUGINS.md](PLUGINS.md)).
 - Use it from the terminal or from AI agents like Claude through the built-in CLI and MCP server.
+- Press `⌘K` (or click Search in the sidebar) to find any story, epic or note, jump anywhere, or create something by just typing its title.
 - Handy shortcuts: `N` creates something new, `/` searches, `⌘1`/`⌘2`/`⌘3` switch between Board, Epics and Notes.
 
 ## Running it locally

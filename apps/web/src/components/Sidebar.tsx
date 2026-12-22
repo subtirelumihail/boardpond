@@ -4,6 +4,7 @@ import { setView, useUi } from '../ui';
 import { cx } from '../lib/format';
 import { ProjectSwitcher, useFullscreen } from './ProjectSwitcher';
 import { SyncButtons } from './SyncButtons';
+import { PaletteButton } from './CommandPalette';
 import { isMac, isTauri } from '../platform/env';
 
 export function Sidebar() {
@@ -20,6 +21,7 @@ export function Sidebar() {
       <div className={cx('sidebar-top', isTauri && isMac && !fullscreen && 'traffic-space')} data-tauri-drag-region>
         <ProjectSwitcher />
       </div>
+      <PaletteButton />
       <nav className="nav">
         <div className={cx('nav-item', view === 'board' && 'active')}>
           <button

@@ -19,6 +19,7 @@ import { EpicsView } from './components/epics/EpicsView';
 import { deleteStoriesWithConfirm, duplicateStories } from './components/board/storyActions';
 import { isMac, isTauri } from './platform/env';
 import { PluginsView, PluginViewHost } from './components/plugins/PluginsView';
+import { CommandPalette } from './components/CommandPalette';
 
 function isTyping(e: KeyboardEvent) {
   const t = e.target as HTMLElement | null;
@@ -49,6 +50,12 @@ export function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const mod = e.metaKey || e.ctrlKey;
+      // ⌘K opens the command palette from anywhere (the rich text editors keep ⌘K for links).
+      if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k' && !(e.target as HTMLElement | null)?.isContentEditable) {
+        e.preventDefault();
+        useUi.setState((s) => ({ paletteOpen: !s.paletteOpen }));
+        return;
+      }
       if (mod && e.key === '1') { e.preventDefault(); setView('board'); return; }
       if (mod && e.key === '2') { e.preventDefault(); setView('epics'); return; }
       if (mod && e.key === '3') { e.preventDefault(); setView('notes'); return; }
@@ -149,6 +156,7 @@ export function App() {
 
       <ProjectDialog />
       <NewStoryDialog />
+      <CommandPalette />
       <ConfirmHost />
       <ToastHost />
       <ContextMenuHost />
