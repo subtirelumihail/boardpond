@@ -13,6 +13,7 @@
     "cli": "node packages/cli/dist/boardpond.mjs",
     "cli:build": "pnpm --filter @boardpond/cli build",
     "plugin:types": "node scripts/build-plugin-types.mjs",
+    "release": "node scripts/release.mjs",
     "cli:install": "pnpm --filter @boardpond/cli build && npm install -g ./packages/cli"
   }
 }
