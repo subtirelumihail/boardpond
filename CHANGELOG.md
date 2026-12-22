@@ -7,6 +7,8 @@ Add new entries under **Unreleased** as you go. `pnpm release <version>` moves t
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-22
+
 ### Fixed
 - Links in notes and descriptions open in your web browser (or mail app for `mailto:` links), instead of doing nothing in the desktop app or replacing the app window.
 
@@ -29,5 +31,6 @@ The first public release.
 - A `boardpond` command line and MCP server for scripts and AI agents.
 - Light, dark and system themes, and JSON backup and import.
 
-[Unreleased]: https://github.com/subtirelumihail/boardpond/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/subtirelumihail/boardpond/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/subtirelumihail/boardpond/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/subtirelumihail/boardpond/releases/tag/v0.1.0
