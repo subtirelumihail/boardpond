@@ -61,6 +61,8 @@ These links always point to the newest release, so you can use them on a website
 - Press `⌘K` (or click Search in the sidebar) to find any story, epic or note, jump anywhere, or create something by just typing its title.
 - Handy shortcuts: `N` creates something new, `/` searches, `⌘1`/`⌘2`/`⌘3` switch between Board, Epics and Notes.
 
+<p align="center"><img src="docs/command-palette.gif" alt="The command palette: typing WEB-4 opens that story, typing launch opens the Public launch epic." width="720"></p>
+
 ## Running it locally
 
 You'll need:
@@ -134,13 +136,24 @@ See [AGENTS.md](AGENTS.md) for agent rules. Data from the browser version stays 
 
 ## Plugins
 
-See [PLUGINS.md](PLUGINS.md). In short: a plugin is a folder or GitHub repo with `boardpond-plugin.json` and one bundled ES module exporting `activate(ctx)`. To write your own, start from the [plugin template](https://github.com/subtirelumihail/boardpond-plugin-template).
+Plugins add things Boardpond doesn't do on its own, like syncing or sharing, without making the app heavier for everyone else. They run inside the app, can add a page to the sidebar, a button above Settings, items to a story's menu and a badge next to a project. Each plugin keeps its own settings on your computer.
 
 Official plugins:
-- [GitHub Sync](https://github.com/subtirelumihail/boardpond-plugin-github-sync): share a project through a GitHub repo. Stories become issues, epics become milestones.
-- [Google Drive Sync](https://github.com/subtirelumihail/boardpond-plugin-google-sync): back up and sync your boards to your own Google Drive.
 
-To install one, open **Plugins** in the app and paste its repo, like `subtirelumihail/boardpond-plugin-github-sync`.
+- **[GitHub Sync](https://github.com/subtirelumihail/boardpond-plugin-github-sync)**: work on a project with your team through a private GitHub repo.
+  - Each story is a GitHub issue with the same number (`WEB-12` is issue `#12`), and epics are milestones.
+  - Notes and the board layout are saved in the repo, with history.
+  - Teammates who don't use Boardpond can work from github.com, and their changes show up on your board.
+  - Nothing happens behind your back: press **Sync** to send your changes and get everyone else's.
+- **[Google Drive Sync](https://github.com/subtirelumihail/boardpond-plugin-google-sync)**: keep your boards in your own Google Drive and use them on more than one computer.
+  - Data goes to a hidden app folder in your Drive. The plugin can't see any of your other files.
+  - It can sync on its own a few seconds after you change something. If two computers changed the board, it asks which one to keep.
+
+Both talk to GitHub or Google directly from your computer. There's no Boardpond server in between.
+
+To install a plugin, open **Plugins** in the app and paste its repo, like `subtirelumihail/boardpond-plugin-github-sync`.
+
+To write your own, start from the [plugin template](https://github.com/subtirelumihail/boardpond-plugin-template). A plugin is a folder or GitHub repo with a `boardpond-plugin.json` manifest and one bundled ES module that exports `activate(ctx)`. [PLUGINS.md](PLUGINS.md) covers the whole API.
 
 ## Where data lives
 
