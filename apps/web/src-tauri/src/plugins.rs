@@ -50,8 +50,8 @@ pub fn plugin_read_folder(path: String) -> Result<PluginFolder, String> {
 /// Open an http(s) URL in the default browser.
 #[tauri::command]
 pub fn open_external(url: String) -> Result<(), String> {
-    if !(url.starts_with("https://") || url.starts_with("http://")) {
-        return Err("Only http(s) URLs can be opened".into());
+    if !(url.starts_with("https://") || url.starts_with("http://") || url.starts_with("mailto:")) {
+        return Err("Only http(s) and mailto: links can be opened".into());
     }
     #[cfg(target_os = "macos")]
     let r = std::process::Command::new("open").arg(&url).spawn();

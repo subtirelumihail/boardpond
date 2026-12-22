@@ -3,6 +3,7 @@
  * calls activate()/deactivate(), and tracks what each plugin registered (views, menu items).
  */
 import { blocksToMarkdown, markdownToBlocks } from '../lib/markdown';
+import { openExternal } from '../platform/links';
 import { getAttachment, putAttachment } from '../platform/attachments';
 import { create } from 'zustand';
 import * as core from '@boardpond/core';
@@ -90,10 +91,7 @@ async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T
 const host: HostAPI = {
   platform: isTauri ? 'desktop' : 'web',
   appVersion: APP_VERSION,
-  async openExternal(url) {
-    if (isTauri) await invoke('open_external', { url });
-    else window.open(url, '_blank', 'noopener');
-  },
+  openExternal,
   async oauthLoopback(): Promise<OAuthLoopback> {
     if (!isTauri) throw new Error('Sign-in through the system browser is only available in the desktop app');
     const port = await invoke<number>('oauth_listen');

@@ -14,9 +14,11 @@ import { seed } from './seed';
 import { isTauri, isMac } from './platform/env';
 import { initPlugins } from './plugins/host';
 import { cleanUpAttachments } from './platform/attachments';
+import { installLinkHandler } from './platform/links';
 
 if (isTauri) document.documentElement.classList.add('tauri');
 if (isMac) document.documentElement.classList.add('mac');
+installLinkHandler();
 
 void appStore
   .getState()

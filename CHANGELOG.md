@@ -7,6 +7,9 @@ Add new entries under **Unreleased** as you go. `pnpm release <version>` moves t
 
 ## [Unreleased]
 
+### Fixed
+- Links in notes and descriptions open in your web browser (or mail app for `mailto:` links), instead of doing nothing in the desktop app or replacing the app window.
+
 ## [0.1.0] - 2026-12-22
 
 The first public release.
