@@ -91,6 +91,7 @@ function page({ path, title, description, body, jsonLd = [], ogType = 'website' 
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${ORIGIN}/assets/og.png">
+<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=${VERSION}">
 ${ld}
 </head>
@@ -139,7 +140,6 @@ ${body}
 <div class="cookie" id="cookie" role="dialog" aria-modal="false" aria-labelledby="cookie-title" hidden>
   <div class="cookie-in">
     <div class="cookie-text">
-      <p class="eyebrow">Cookies</p>
       <h2 id="cookie-title">Your choice, like your data</h2>
       <p>This site only stores your cookie choice. Optional analytics stay off unless you turn them on. More in the <a href="/privacy/">privacy policy</a>.</p>
       <div class="cookie-prefs" id="cookie-prefs" hidden>
@@ -195,18 +195,15 @@ const downloadButtons = (size = '') => `
 
 const demoBlock = `
 <div class="demo" data-demo>
-  <div class="demo-frame">
-    <div class="demo-bar"><span></span><span></span><span></span><div class="demo-title">Boardpond</div></div>
-    <div class="demo-screen">
-      <video data-demo-video muted playsinline autoplay preload="metadata" poster="/assets/demo/plan.jpg" width="1600" height="1000" aria-label="Boardpond demo: creating a story with ⌘K and dragging cards across the board">
-        <source src="/assets/demo/plan.mp4" type="video/mp4">
-      </video>
-    </div>
-  </div>
   <div class="demo-tabs" role="tablist" aria-label="Demos">
-    <button role="tab" aria-selected="true" data-src="/assets/demo/plan.mp4" data-poster="/assets/demo/plan.jpg" data-label="Creating a story with ⌘K and dragging cards across the board"><b>1.</b> Plan</button>
-    <button role="tab" aria-selected="false" data-src="/assets/demo/find.mp4" data-poster="/assets/demo/find.jpg" data-label="Opening a story by its ID and an epic by name from the command palette"><b>2.</b> Find</button>
-    <button role="tab" aria-selected="false" data-src="/assets/demo/sketch.mp4" data-poster="/assets/demo/sketch.jpg" data-label="Sketching a quick flow inside a note"><b>3.</b> Sketch</button>
+    <button role="tab" aria-selected="true" data-src="/assets/demo/plan.mp4" data-poster="/assets/demo/plan.jpg" data-label="Creating a story with ⌘K and dragging cards across the board">${I.board}<span>Plan on the board</span></button>
+    <button role="tab" aria-selected="false" data-src="/assets/demo/find.mp4" data-poster="/assets/demo/find.jpg" data-label="Opening a story by its ID and an epic by name from the command palette">${I.search}<span>Find with ⌘K</span></button>
+    <button role="tab" aria-selected="false" data-src="/assets/demo/sketch.mp4" data-poster="/assets/demo/sketch.jpg" data-label="Sketching a quick flow inside a note">${I.pen}<span>Sketch in notes</span></button>
+  </div>
+  <div class="demo-screen">
+    <video data-demo-video muted playsinline autoplay preload="metadata" poster="/assets/demo/plan.jpg" width="1600" height="1000" aria-label="Boardpond demo: creating a story with ⌘K and dragging cards across the board">
+      <source src="/assets/demo/plan.mp4" type="video/mp4">
+    </video>
     <button class="demo-pause" type="button" data-demo-pause aria-label="Pause">Pause</button>
   </div>
 </div>`;
@@ -255,14 +252,13 @@ const home = () =>
     ],
     body: `
 <section class="hero">
-  <div class="wrap hero-in">
-    <div class="hero-copy">
-      <p class="pill">${I.gift} Free forever · no account</p>
-      <h1>Plan it.<br>Track it.<br>Ship it.</h1>
-      <p class="lead">A <mark>project board</mark> with <mark>notes</mark> that lives on <mark>your computer</mark>. Everything you need to get work done, and nothing you don’t.</p>
-      ${downloadButtons('btn-lg')}
-      <p class="muted small hero-meta">Version ${VERSION} for <a href="${dl(DOWNLOADS.mac.file)}">Mac</a>, <a href="${dl(DOWNLOADS.windows.file)}">Windows</a> and <a href="${dl(DOWNLOADS.linux.file)}">Linux</a> · <a href="${REPO}/releases">What’s new</a></p>
-    </div>
+  <div class="wrap hero-copy">
+    <h1>Plan it. Track it. Ship it.</h1>
+    <p class="lead">A project board with notes that lives on your computer. Free for everyone, no account needed.</p>
+    ${downloadButtons('btn-lg')}
+    <p class="muted small hero-meta">Version ${VERSION} for <a href="${dl(DOWNLOADS.mac.file)}">Mac</a>, <a href="${dl(DOWNLOADS.windows.file)}">Windows</a> and <a href="${dl(DOWNLOADS.linux.file)}">Linux</a> · <a href="${REPO}/releases">What’s new</a></p>
+  </div>
+  <div class="wrap hero-demo">
     ${demoBlock}
   </div>
 </section>
@@ -278,7 +274,6 @@ const home = () =>
 <section class="section" id="why">
   <div class="wrap">
     <div class="section-head">
-      <p class="eyebrow">Why Boardpond</p>
       <h2>All of the board.<br>None of the Jira.</h2>
       <p class="lead">Most project tools are built for companies of hundreds. Boardpond is built for the people doing the work.</p>
     </div>
@@ -311,11 +306,10 @@ const home = () =>
 <section class="section alt" id="features">
   <div class="wrap">
     <div class="section-head">
-      <p class="eyebrow">Features</p>
       <h2>Simple on the surface.<br>Powerful when you need it.</h2>
     </div>
-    <div class="grid3">
-      ${FEATURES.map(([ic, t, d]) => `<article class="card"><div class="card-icon">${ic}</div><h3>${t}</h3><p>${d}</p></article>`).join('\n      ')}
+    <div class="features">
+      ${FEATURES.map(([ic, t, d]) => `<article class="feature">${ic}<h3>${t}</h3><p>${d}</p></article>`).join('\n      ')}
     </div>
     <ul class="more">
       <li>Sub tasks</li><li>Labels and priorities</li><li>Due dates</li><li>Attachments and pasted screenshots</li><li>Filters</li><li>Bulk edit</li><li>Archive and restore</li><li>Light and dark themes</li><li>JSON backup and import</li><li>Keyboard shortcuts</li>
@@ -326,29 +320,34 @@ const home = () =>
 <section class="section" id="plugins">
   <div class="wrap">
     <div class="section-head">
-      <p class="eyebrow">Plugins</p>
-      <h2>Add what you need.<br>Skip what you don’t.</h2>
-      <p class="lead">Plugins add pages, buttons and sync to Boardpond. Install one by pasting its GitHub repo.</p>
+      <h2>Make it do anything.<br>In minutes.</h2>
+      <p class="lead">Boardpond is small on purpose. When you need more, a plugin adds it without slowing down everything else.</p>
     </div>
-    <div class="grid3">
-      <article class="card plugin">
-        <div class="card-icon">${I.github}</div>
-        <h3>GitHub Sync</h3>
-        <p>Work as a team through a private GitHub repo. Stories become issues, epics become milestones, and notes are saved with history.</p>
-        <a class="link-arrow" href="https://github.com/subtirelumihail/boardpond-plugin-github-sync">View plugin ${I.arrow}</a>
-      </article>
-      <article class="card plugin">
-        <div class="card-icon">${I.drive}</div>
-        <h3>Google Drive Sync</h3>
-        <p>Keep your boards in your own Google Drive and pick up where you left off on any of your computers.</p>
-        <a class="link-arrow" href="https://github.com/subtirelumihail/boardpond-plugin-google-sync">View plugin ${I.arrow}</a>
-      </article>
-      <article class="card plugin">
-        <div class="card-icon">${I.code}</div>
-        <h3>Build your own</h3>
-        <p>A plugin is one JavaScript file and a small manifest. Start from the template and have it running in minutes.</p>
-        <a class="link-arrow" href="https://github.com/subtirelumihail/boardpond-plugin-template">Plugin template ${I.arrow}</a>
-      </article>
+    <div class="split plugins-split">
+      <ul class="plugin-points">
+        <li>${I.board}<span><b>Add your own pages</b> Reports, dashboards, imports or anything else, right in the sidebar.</span></li>
+        <li>${I.bolt}<span><b>Act on stories</b> Put your own actions in a story’s menu and run them on one story or many.</span></li>
+        <li>${I.plug}<span><b>Connect any service</b> Sync with the tools you already use, from issue trackers to cloud storage.</span></li>
+        <li>${I.code}<span><b>Plain JavaScript</b> One file and a small manifest. Install from a folder or a GitHub repo, no store and no review queue.</span></li>
+      </ul>
+      <div class="plugin-code">
+        <pre class="term" aria-label="A complete Boardpond plugin"><code><span class="muted">// main.ts: a complete plugin</span>
+export function activate(ctx) {
+  ctx.ui.registerStoryMenuItem({
+    id: 'urgent',
+    label: 'Mark as urgent',
+    run(ids) {
+      const { updateStory } = ctx.app.store.getState();
+      ids.forEach((id) =&gt; updateStory(id, { priority: 'urgent' }));
+      ctx.ui.toast(\`\${ids.length} stories marked urgent\`);
+    },
+  });
+}</code></pre>
+        <div class="plugin-links">
+          <a class="btn btn-primary" href="https://github.com/subtirelumihail/boardpond-plugin-template">Start from the template ${I.arrow}</a>
+          <a class="link-arrow" href="https://github.com/topics/boardpond-plugin">Browse plugins ${I.arrow}</a>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -356,7 +355,6 @@ const home = () =>
 <section class="section alt" id="agents">
   <div class="wrap split">
     <div>
-      <p class="eyebrow">For AI agents</p>
       <h2>Let your agent update the board.</h2>
       <p class="lead">Boardpond comes with a command line tool and an MCP server. Ask Claude, Cursor or any agent to file a bug, move a story or plan an epic, and watch it appear on the board.</p>
     </div>
@@ -369,7 +367,7 @@ const home = () =>
 
 <section class="section" id="faq">
   <div class="wrap narrow">
-    <div class="section-head"><p class="eyebrow">Questions</p><h2>Good to know</h2></div>
+    <div class="section-head"><h2>Good to know</h2></div>
     ${FAQ.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('\n    ')}
   </div>
 </section>
@@ -387,7 +385,6 @@ const download = () =>
     body: `
 <section class="section page-head">
   <div class="wrap narrow center">
-    <p class="pill">${I.gift} Free · version ${VERSION}</p>
     <h1>Download Boardpond</h1>
     <p class="lead">Pick your computer. No account needed. Open the app and create your first project.</p>
   </div>
@@ -524,7 +521,6 @@ const comparison = (c) =>
     body: `
 <section class="section page-head">
   <div class="wrap narrow">
-    <nav class="crumbs small" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/compare/">Compare</a> / <span>vs ${c.name}</span></nav>
     <h1>Boardpond vs ${c.name}</h1>
     <p class="lead">${c.intro}</p>
     ${downloadButtons()}
