@@ -117,10 +117,6 @@ The tag starts the [Release workflow](.github/workflows/release.yml). It builds 
 
 Boardpond is free. If it saves you time, you can [buy me a coffee](https://buymeacoffee.com/mihailsubtirelu) ☕. It helps keep the app free and updated.
 
-## Website
-
-[boardpond.com](https://boardpond.com) is built from [`site/`](site) and deployed to GitHub Pages. See [site/README.md](site/README.md).
-
 ## Command line and AI agents
 
 The desktop app is also the CLI. Started with arguments, it runs the command and exits with no window, so users don't need Node.js or a separate download.
