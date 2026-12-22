@@ -93,13 +93,27 @@ function Palette({ onClose }: { onClose: () => void }) {
 
     // Search results: only once something is typed.
     if (words.length) {
+      const lower = q.toLowerCase().replace(/^#/, '');
+      const rank = (pid: string) => (pid === project?.id ? 0 : 1);
+      const where = (pid: string) => (pid === project?.id ? undefined : <span className="mono">{byId.get(pid)?.key}</span>);
+
+      // Stories: an exact ID ("WEB-12", or just "12" / "#12" in the open project) comes first,
+      // then IDs that start with the query, then title and description matches.
+      const storyScore = (s: (typeof data.stories)[number]) => {
+        const key = storyKey(byId.get(s.projectId), s).toLowerCase();
+        if (key === lower || (s.projectId === project?.id && String(s.number) === lower)) return 0;
+        if (key.startsWith(lower)) return 1;
+        if (matches(`${key} ${s.title}`, words)) return 2;
+        if (matches(s.description.text, words)) return 3;
+        return -1;
+      };
       const stories = data.stories
         .filter((s) => !s.archivedAt && byId.has(s.projectId))
-        .filter((s) => matches(`${storyKey(byId.get(s.projectId), s)} ${s.title}`, words))
-        // Stories of the open project first, then the newest.
-        .sort((a, b) => Number(b.projectId === project?.id) - Number(a.projectId === project?.id) || b.updatedAt - a.updatedAt)
+        .map((s) => ({ s, score: storyScore(s) }))
+        .filter((x) => x.score >= 0)
+        .sort((a, b) => a.score - b.score || rank(a.s.projectId) - rank(b.s.projectId) || b.s.updatedAt - a.s.updatedAt)
         .slice(0, 8);
-      for (const s of stories) {
+      for (const { s } of stories) {
         const key = storyKey(byId.get(s.projectId), s);
         out.push({
           id: `story:${s.id}`,
@@ -111,27 +125,41 @@ function Palette({ onClose }: { onClose: () => void }) {
           run: () => openStory(s.projectId, s.id),
         });
       }
-      for (const e of data.epics.filter((e) => e.projectId === project?.id && matches(e.name, words)).slice(0, 5)) {
+
+      // Epics and notes from every project (the open one first), by name or by what's inside.
+      const epics = data.epics
+        .filter((e) => byId.has(e.projectId) && matches(`${e.name} ${e.description.text}`, words))
+        .sort((a, b) => Number(!matches(b.name, words)) - Number(!matches(a.name, words)) || rank(a.projectId) - rank(b.projectId))
+        .slice(0, 5);
+      for (const e of epics) {
         out.push({
           id: `epic:${e.id}`,
           group: 'Epics',
           icon: <span className="palette-dot" style={{ background: e.color }} />,
           label: e.name,
           text: e.name,
+          hint: where(e.projectId),
           run: () => {
+            if (e.projectId !== project?.id) actions().setActiveProject(e.projectId);
             setView('epics');
             useUi.setState({ openEpicId: e.id });
           },
         });
       }
-      for (const n of data.notes.filter((n) => n.projectId === project?.id && matches(`${n.title} ${n.excerpt}`, words)).slice(0, 5)) {
+      const notes = data.notes
+        .filter((n) => byId.has(n.projectId) && matches(`${n.title} ${n.excerpt}`, words))
+        .sort((a, b) => Number(!matches(b.title, words)) - Number(!matches(a.title, words)) || rank(a.projectId) - rank(b.projectId) || b.updatedAt - a.updatedAt)
+        .slice(0, 5);
+      for (const n of notes) {
         out.push({
           id: `note:${n.id}`,
           group: 'Notes',
           icon: <FileText size={15} />,
           label: n.title || 'Untitled',
           text: n.title,
+          hint: where(n.projectId),
           run: () => {
+            if (n.projectId !== project?.id) actions().setActiveProject(n.projectId);
             setView('notes');
             useUi.setState({ openNoteId: n.id });
           },
@@ -268,7 +296,7 @@ function Palette({ onClose }: { onClose: () => void }) {
         <input
           autoFocus
           className="palette-input"
-          placeholder={project ? `Search ${project.name}, run a command, or type a title to create…` : 'Search or run a command…'}
+          placeholder={project ? 'Search stories (by title or ID), epics and notes, run a command, or type a title to create…' : 'Search or run a command…'}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={onKeyDown}
