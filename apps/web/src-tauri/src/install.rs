@@ -30,11 +30,11 @@ fn exe() -> Result<PathBuf, String> {
     Ok(p.canonicalize().unwrap_or(p))
 }
 
-/// The bundled helper script on macOS (Contents/Helpers/boardpond), else the executable itself.
+/// The bundled helper script on macOS (Contents/Resources/boardpond), else the executable itself.
 fn command_target() -> Result<PathBuf, String> {
     let exe = exe()?;
     #[cfg(target_os = "macos")]
-    if let Some(helper) = exe.parent().and_then(|d| d.parent()).map(|c| c.join("Helpers/boardpond")) {
+    if let Some(helper) = exe.parent().and_then(|d| d.parent()).map(|c| c.join("Resources/boardpond")) {
         if helper.exists() {
             return Ok(helper);
         }

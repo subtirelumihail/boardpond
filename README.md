@@ -115,7 +115,7 @@ The desktop app is also the CLI. Started with arguments, it runs the command and
   - **macOS:** `/usr/local/bin`, after asking for your password once.
   - **Linux:** `~/.local/bin`.
   - **Windows:** adds the app's folder to the user PATH.
-- Without installing it, call it by its full path. On Mac: `/Applications/Boardpond.app/Contents/Helpers/boardpond`.
+- Without installing it, call it by its full path. On Mac: `/Applications/Boardpond.app/Contents/Resources/boardpond`.
 - `boardpond mcp` starts an MCP server: `claude mcp add boardpond -- boardpond mcp`.
 - The open app reloads within about a second when the CLI changes data.
 

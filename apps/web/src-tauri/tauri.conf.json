@@ -39,7 +39,7 @@
     ],
     "macOS": {
       "files": {
-        "Helpers/boardpond": "cli/helper.sh"
+        "Resources/boardpond": "cli/helper.sh"
       }
     }
   }

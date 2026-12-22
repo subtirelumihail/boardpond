@@ -11,6 +11,7 @@ Add new entries under **Unreleased** as you go. `pnpm release <version>` moves t
 
 ### Fixed
 - Links in notes and descriptions open in your web browser (or mail app for `mailto:` links), instead of doing nothing in the desktop app or replacing the app window.
+- The Mac app is signed and notarized. The command line helper moved to `Boardpond.app/Contents/Resources/boardpond` (it was in `Contents/Helpers`, which stopped the app from being signed). If you installed the `boardpond` command before, install it again from Settings.
 
 ## [0.1.0] - 2026-12-22
 

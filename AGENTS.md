@@ -4,7 +4,7 @@ Boardpond keeps all data locally. To read or change the user's boards, use the `
 
 Where to find the command:
 - On the PATH, once installed from Settings → Command line & AI agents.
-- On a Mac, inside the app at `/Applications/Boardpond.app/Contents/Helpers/boardpond`.
+- On a Mac, inside the app at `/Applications/Boardpond.app/Contents/Resources/boardpond`.
 - From this repo during development: `pnpm cli:build`, then `node packages/cli/dist/boardpond.mjs …`.
 
 ## Rules
