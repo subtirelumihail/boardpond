@@ -159,3 +159,7 @@ To write your own, start from the [plugin template](https://github.com/subtirelu
 | --- | --- |
 | Desktop | `~/Library/Application Support/app.boardpond.desktop/boardpond_data.json` (macOS). It is written atomically. Plugins: `boardpond_plugins.json`, and `boardpond_plugin-data_<id>.json` for each plugin's settings. |
 | Web | The browser's IndexedDB, with persistent storage requested |
+
+## License
+
+Boardpond is open source under the [MIT License](LICENSE).
