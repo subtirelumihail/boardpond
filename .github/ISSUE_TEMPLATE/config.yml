@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Plugin problems
+    url: https://github.com/topics/boardpond-plugin
+    about: Issues with a plugin belong in that plugin's own repo.
