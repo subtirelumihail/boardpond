@@ -32,8 +32,6 @@ Get the latest version for your computer:
 | Windows | [Installer (.exe)](https://github.com/subtirelumihail/boardpond/releases/latest/download/Boardpond-Windows-setup.exe) · [.msi](https://github.com/subtirelumihail/boardpond/releases/latest/download/Boardpond-Windows.msi) |
 | Linux | [.AppImage](https://github.com/subtirelumihail/boardpond/releases/latest/download/Boardpond-Linux.AppImage) · [.deb](https://github.com/subtirelumihail/boardpond/releases/latest/download/Boardpond-Linux.deb) · [.rpm](https://github.com/subtirelumihail/boardpond/releases/latest/download/Boardpond-Linux.rpm) |
 
-These links always point to the newest release, so you can use them on a website too. Older versions are on the [Releases page](https://github.com/subtirelumihail/boardpond/releases), and [CHANGELOG.md](CHANGELOG.md) lists what changed in each one. The Mac app is signed and notarized.
-
 ## Features
 
 **Projects and stories**
@@ -104,14 +102,6 @@ pnpm desktop:build   # native installer (.app/.dmg on macOS)
 pnpm typecheck       # type-check every package
 pnpm cli:build       # build the CLI, then run it with: pnpm cli <command>
 ```
-
-## Releasing
-
-1. Add what changed under **Unreleased** in [CHANGELOG.md](CHANGELOG.md).
-2. Run `pnpm release 0.2.0`. It sets the version everywhere, moves the changelog entries under `0.2.0`, commits and tags `v0.2.0`.
-3. Run `git push --follow-tags`.
-
-The tag starts the [Release workflow](.github/workflows/release.yml). It builds the Mac (universal, signed and notarized), Windows and Linux apps and publishes them as a GitHub release, with that version's changelog as the notes. To try a build without releasing, run the workflow by hand from the Actions tab: the installers are kept as workflow artifacts.
 
 ## Support
 
