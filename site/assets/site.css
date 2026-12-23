@@ -144,7 +144,9 @@ code { font-family: var(--mono); font-size: .88em; background: var(--bg-alt); bo
 .more { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 0; margin: 36px auto 0; max-width: 860px; }
 .more li { font-size: 14.5px; color: var(--text-2); background: #fff; border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; }
 
-.split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; align-items: center; }
+/* Grid items default to min-width: auto, so a wide code block would stretch the page on phones. */
+.split > *, .versus > *, .pick > *, .foot-in > * { min-width: 0; }
 .plugins-split { align-items: start; }
 .plugin-points { list-style: none; margin: 0; padding: 0; }
 .plugin-points li { display: flex; gap: 16px; padding: 20px 0; border-top: 1px solid var(--border); color: var(--text-2); }
@@ -203,6 +205,8 @@ code { font-family: var(--mono); font-size: .88em; background: var(--bg-alt); bo
 table.plain { width: 100%; border-collapse: collapse; font-size: 15px; margin: 12px 0 20px; }
 table.plain th, table.plain td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
 table.plain th { background: var(--bg-alt); }
+table.plain td { overflow-wrap: anywhere; }
+@media (max-width: 560px) { table.plain { font-size: 14px; } table.plain th, table.plain td { padding: 8px 7px; } }
 
 /* ------------------------------ footer ------------------------------- */
 .foot { border-top: 1px solid var(--border); padding: 56px 0 28px; background: #fff; }
@@ -235,7 +239,7 @@ table.plain th { background: var(--bg-alt); }
   .nav { display: none; }
   .top-actions { margin-left: auto; }
   .gh-link span { display: none; }
-  .split { grid-template-columns: 1fr; gap: 40px; }
+  .split { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .hero { padding-top: 56px; }
   .features { grid-template-columns: 1fr 1fr; }
   .grid3 { grid-template-columns: 1fr 1fr; }
