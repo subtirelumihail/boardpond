@@ -618,7 +618,7 @@ const privacy = () =>
   <li><b>Your content stays local.</b> Projects, stories, notes and attachments are saved in a file on your computer. We never receive them.</li>
   <li><b>No account and no telemetry.</b> The app doesn’t send analytics, crash reports or usage data.</li>
   <li><b>Checking for updates.</b> Only when you click <i>Check for updates</i> on the About page, the app asks GitHub for the newest version. GitHub sees a normal web request, including your IP address, under <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>.</li>
-  <li><b>Plugins you install.</b> Plugins can connect to other services. For example, GitHub Sync talks to GitHub and Google Drive Sync talks to Google, using credentials you provide and that stay on your computer. Those services handle your data under their own policies.</li>
+  <li><b>Plugins you install.</b> Plugins can connect to other services. For example, GitHub Sync talks to GitHub, Google Drive Sync talks to Google and S3 Sync talks to the storage bucket you choose, using credentials you provide and that stay on your computer. Those services handle your data under their own policies.</li>
   <li><b>AI agents.</b> If you connect an AI agent through the CLI or MCP server, that agent can read and change your boards. What it sends to its provider is governed by that provider’s policy.</li>
 </ul>
 

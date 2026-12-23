@@ -146,8 +146,12 @@ Official plugins:
 - **[Google Drive Sync](https://github.com/subtirelumihail/boardpond-plugin-google-sync)**: keep your boards in your own Google Drive and use them on more than one computer.
   - Data goes to a hidden app folder in your Drive. The plugin can't see any of your other files.
   - It can sync on its own a few seconds after you change something. If two computers changed the board, it asks which one to keep.
+- **[S3 Sync](https://github.com/subtirelumihail/boardpond-plugin-s3-sync)**: keep your boards in your own S3 bucket. It works with AWS S3, Cloudflare R2, Backblaze B2, MinIO and other S3-compatible storage.
+  - Sync automatically after each change, or only when you press **Sync** in the sidebar.
+  - Your keys stay on your computer, and every request is signed with them.
+  - Like Google Drive Sync, it asks which version to keep if two computers changed the board.
 
-Both talk to GitHub or Google directly from your computer. There's no Boardpond server in between.
+They all talk to GitHub, Google or your bucket directly from your computer. There's no Boardpond server in between.
 
 To install a plugin, open **Plugins** in the app and paste its repo, like `subtirelumihail/boardpond-plugin-github-sync`.
 
