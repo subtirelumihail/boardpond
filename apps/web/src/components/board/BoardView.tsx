@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   closestCorners,
+  pointerWithin,
+  MeasuringStrategy,
   DndContext,
   DragOverlay,
   KeyboardSensor,
@@ -11,6 +13,7 @@ import {
   type DragEndEvent,
   type DragOverEvent,
   type DragStartEvent,
+  type CollisionDetection,
 } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { Archive, ArrowDownUp, Columns3, CornerLeftUp, FoldHorizontal, Inbox, List, MoreHorizontal, Plus, Settings2 } from 'lucide-react';
@@ -131,6 +134,24 @@ function Kanban({ project, columns, stories }: { project: Project; columns: Colu
   /** A collapsed column opens while a card is dragged over it, and closes again after the drop. */
   const [peekId, setPeekId] = useState<string | null>(null);
   const items = dragItems ?? base;
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+
+  // Next to full-size cards, a narrow collapsed column never wins "closest corners". So: when the pointer is
+  // over a collapsed column, that column is the target (it then opens), and while it's open the cards in it
+  // decide where the card goes, until the pointer leaves it.
+  const collapsedIds = useMemo(() => new Set(columns.filter((c) => c.collapsed).map((c) => c.id)), [columns]);
+  const collision = useMemo<CollisionDetection>(
+    () => (args) => {
+      const hit = pointerWithin(args).find((c) => collapsedIds.has(String(c.id)));
+      if (!hit) return closestCorners(args);
+      const colId = String(hit.id);
+      const inside = new Set(itemsRef.current[colId] ?? []);
+      const cards = closestCorners({ ...args, droppableContainers: args.droppableContainers.filter((d) => inside.has(String(d.id))) });
+      return cards.length ? cards : [hit];
+    },
+    [collapsedIds],
+  );
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -224,7 +245,9 @@ function Kanban({ project, columns, stories }: { project: Project; columns: Colu
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={closestCorners}
+      collisionDetection={collision}
+      // A column opening mid-drag moves everything: measure while dragging.
+      measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
       onDragStart={onDragStart}
       onDragOver={onDragOver}
       onDragEnd={onDragEnd}
@@ -270,7 +293,7 @@ function BoardColumn({ column, project, ids, byId, peek }: { column: Column; pro
     );
 
   return (
-    <section className={cx('column', isOver && 'over', peek && 'peek')}>
+    <section ref={peek ? setNodeRef : undefined} className={cx('column', isOver && 'over', peek && 'peek')}>
       <div className="column-header" {...contextMenu(() => columnMenu(project, column.id))}>
         <ColumnDot column={column} />
         <ColumnName project={project} column={column} />
@@ -306,7 +329,7 @@ function BoardColumn({ column, project, ids, byId, peek }: { column: Column; pro
         </button>
       </div>
       <SortableContext id={column.id} items={ids} strategy={verticalListSortingStrategy}>
-        <div ref={setNodeRef} className="column-body">
+        <div ref={peek ? undefined : setNodeRef} className="column-body">
           {ids.map((id, i) => {
             const s = byId.get(id);
             if (!s) return null;
