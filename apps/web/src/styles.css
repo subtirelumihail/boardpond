@@ -1178,5 +1178,5 @@ kbd { font-family: var(--font); font-size: 11.5px; min-width: 20px; display: inl
 }
 .column.collapsed:hover { background: color-mix(in srgb, var(--column) 85%, var(--text) 4%); }
 .column-vname { writing-mode: vertical-rl; font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 70%; }
-.column-header .column-fold { color: var(--muted); opacity: 0; transition: opacity .12s; }
-.column-header:hover .column-fold, .column-fold:focus-visible { opacity: 1; }
+.column-header .column-fold { color: var(--muted); }
+.column.peek { border-style: dashed; }

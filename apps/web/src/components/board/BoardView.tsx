@@ -128,6 +128,8 @@ function Kanban({ project, columns, stories }: { project: Project; columns: Colu
 
   const [dragItems, setDragItems] = useState<Items | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
+  /** A collapsed column opens while a card is dragged over it, and closes again after the drop. */
+  const [peekId, setPeekId] = useState<string | null>(null);
   const items = dragItems ?? base;
 
   const sensors = useSensors(
@@ -149,6 +151,9 @@ function Kanban({ project, columns, stories }: { project: Project; columns: Colu
     if (!over || !dragItems) return;
     const from = findContainer(String(active.id), dragItems);
     const to = findContainer(String(over.id), dragItems);
+    const overCol = to ? columns.find((c) => c.id === to) : undefined;
+    if (overCol?.collapsed) setPeekId(overCol.id);
+    else if (to && to !== peekId) setPeekId(null);
     if (!from || !to || from === to) return;
     setDragItems((prev) => {
       if (!prev) return prev;
@@ -166,6 +171,7 @@ function Kanban({ project, columns, stories }: { project: Project; columns: Colu
     const current = dragItems;
     setActiveId(null);
     setDragItems(null);
+    setPeekId(null);
     if (!over || !current) return;
     const col = findContainer(id, current);
     const overCol = findContainer(String(over.id), current);
@@ -222,11 +228,11 @@ function Kanban({ project, columns, stories }: { project: Project; columns: Colu
       onDragStart={onDragStart}
       onDragOver={onDragOver}
       onDragEnd={onDragEnd}
-      onDragCancel={() => { setActiveId(null); setDragItems(null); }}
+      onDragCancel={() => { setActiveId(null); setDragItems(null); setPeekId(null); }}
     >
       <div className="board" onClick={(e) => e.target === e.currentTarget && useUi.setState({ selectedStoryIds: [], openStoryId: null })}>
         {columns.map((col) => (
-          <BoardColumn key={col.id} column={col} project={project} ids={items[col.id] ?? []} byId={byId} />
+          <BoardColumn key={col.id} column={col} project={project} ids={items[col.id] ?? []} byId={byId} peek={peekId === col.id} />
         ))}
         <AddColumn project={project} />
       </div>
@@ -237,7 +243,7 @@ function Kanban({ project, columns, stories }: { project: Project; columns: Colu
   );
 }
 
-function BoardColumn({ column, project, ids, byId }: { column: Column; project: Project; ids: string[]; byId: Map<string, Story> }) {
+function BoardColumn({ column, project, ids, byId, peek }: { column: Column; project: Project; ids: string[]; byId: Map<string, Story>; peek?: boolean }) {
   const { setNodeRef, isOver } = useDroppable({ id: column.id });
   const [adding, setAdding] = useState(false);
   const [title, setTitle] = useState('');
@@ -247,7 +253,7 @@ function BoardColumn({ column, project, ids, byId }: { column: Column; project: 
     setTitle('');
   };
 
-  if (column.collapsed)
+  if (column.collapsed && !peek)
     return (
       // Still a drop target: drop a card on the strip to move it into the column.
       <section
@@ -264,7 +270,7 @@ function BoardColumn({ column, project, ids, byId }: { column: Column; project: 
     );
 
   return (
-    <section className={cx('column', isOver && 'over')}>
+    <section className={cx('column', isOver && 'over', peek && 'peek')}>
       <div className="column-header" {...contextMenu(() => columnMenu(project, column.id))}>
         <ColumnDot column={column} />
         <ColumnName project={project} column={column} />
