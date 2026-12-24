@@ -7,6 +7,8 @@ Add new entries under **Unreleased** as you go. `pnpm release <version>` moves t
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
 ### Added
 - **Comments on stories**, in Markdown, under a new Activity section in the story panel. Edit or delete your own; ⌘/Ctrl+Enter sends.
 - **Story history**: every change is recorded with when it happened, what changed (status, title, priority, labels, epic, parent, due date, attachments, description) and who made it: you, an AI agent by name (Claude Code, Cursor, Codex…), the command line or a plugin.
@@ -52,7 +54,8 @@ The first public release.
 - A `boardpond` command line and MCP server for scripts and AI agents.
 - Light, dark and system themes, and JSON backup and import.
 
-[Unreleased]: https://github.com/subtirelumihail/boardpond/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/subtirelumihail/boardpond/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/subtirelumihail/boardpond/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/subtirelumihail/boardpond/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/subtirelumihail/boardpond/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/subtirelumihail/boardpond/releases/tag/v0.1.0
