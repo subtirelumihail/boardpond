@@ -8,6 +8,7 @@ import { contextMenu } from '../ui/ContextMenu';
 import { EpicDetail } from './EpicDetail';
 import { epicContextMenu } from './epicActions';
 import { ProgressBar } from './ProgressBar';
+import { SplitList } from '../ui/SplitList';
 
 export function EpicsView({ project }: { project: Project }) {
   const epics = useAppShallow((s) => sortByOrder(s.data.epics.filter((e) => e.projectId === project.id)));
@@ -37,13 +38,7 @@ export function EpicsView({ project }: { project: Project }) {
 
   return (
     <div className="split">
-      <div className="split-list">
-        <div className="notes-list-header">
-          <h2 className="list-title-h">Epics</h2>
-          <button className="icon-btn bordered" onClick={() => setCreating(true)} title="New epic (N)" aria-label="New epic">
-            <Plus size={16} />
-          </button>
-        </div>
+      <SplitList title="Epics" newLabel="New epic (N)" onNew={() => setCreating(true)}>
         <div className="search notes-search">
           <Search size={14} />
           <input placeholder="Search epics…" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -70,7 +65,7 @@ export function EpicsView({ project }: { project: Project }) {
           ))}
           {epics.length > 0 && filtered.length === 0 && <div className="list-empty">No epics match “{q}”.</div>}
         </div>
-      </div>
+      </SplitList>
 
       <div className="notes-main">
         {current ? (

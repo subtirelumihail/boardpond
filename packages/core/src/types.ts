@@ -169,6 +169,8 @@ export interface Settings {
   activeProjectId: string | null;
   sidebarProjectsExpanded: boolean;
   boardView: 'backlog' | 'board' | 'list' | 'archive';
+  /** The list beside Notes and Epics is collapsed. */
+  listCollapsed?: boolean;
 }
 
 export interface AppData {
