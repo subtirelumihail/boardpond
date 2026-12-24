@@ -102,7 +102,7 @@ function CommentItem({ comment }: { comment: Comment }) {
           </span>
         </div>
         {editing ? (
-          <CommentBox value={text} onChange={setText} onSubmit={save} onCancel={() => (setText(comment.text), setEditing(false))} submitLabel="Save" autoFocus />
+          <CommentBox value={text} onChange={setText} onSubmit={save} onCancel={() => (setText(comment.text), setEditing(false))} submitLabel="Save" autoFocus editing />
         ) : (
           <CommentMarkdown text={comment.text} />
         )}
@@ -111,8 +111,9 @@ function CommentItem({ comment }: { comment: Comment }) {
   );
 }
 
-function CommentBox(props: { value: string; onChange: (v: string) => void; onSubmit: () => void; onCancel?: () => void; submitLabel: string; autoFocus?: boolean }) {
+function CommentBox(props: { value: string; onChange: (v: string) => void; onSubmit: () => void; onCancel: () => void; submitLabel: string; autoFocus?: boolean; editing?: boolean }) {
   const ref = useRef<HTMLTextAreaElement>(null);
+  const [focused, setFocused] = useState(!!props.autoFocus);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -128,26 +129,34 @@ function CommentBox(props: { value: string; onChange: (v: string) => void; onSub
         placeholder="Add a comment… (Markdown works)"
         value={props.value}
         onChange={(e) => props.onChange(e.target.value)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
             e.preventDefault();
             props.onSubmit();
-          } else if (e.key === 'Escape' && props.onCancel) {
+          } else if (e.key === 'Escape') {
             e.stopPropagation();
             props.onCancel();
+            if (!props.editing) ref.current?.blur();
           }
         }}
       />
-      {(props.value.trim() || props.onCancel) && (
-        <div className="comment-box-actions">
+      {(props.editing || focused || props.value.trim()) && (
+        // Keep the focus in the box on mousedown, or the buttons would hide before the click lands.
+        <div className="comment-box-actions" onMouseDown={(e) => e.preventDefault()}>
           <button className="btn primary sm" disabled={!props.value.trim()} onClick={props.onSubmit}>
             {props.submitLabel}
           </button>
-          {props.onCancel && (
-            <button className="btn ghost sm" onClick={props.onCancel}>
-              Cancel
-            </button>
-          )}
+          <button
+            className="btn ghost sm"
+            onClick={() => {
+              props.onCancel();
+              if (!props.editing) ref.current?.blur();
+            }}
+          >
+            Cancel
+          </button>
         </div>
       )}
     </div>
@@ -189,7 +198,7 @@ export function StoryActivity({ story }: { story: Story }) {
           {sortedComments.map((c) => (
             <CommentItem key={c.id} comment={c} />
           ))}
-          <CommentBox value={draft} onChange={setDraft} onSubmit={add} submitLabel="Comment" />
+          <CommentBox value={draft} onChange={setDraft} onSubmit={add} onCancel={() => setDraft('')} submitLabel="Comment" />
         </>
       ) : newestFirst.length ? (
         newestFirst.map((h) => (
