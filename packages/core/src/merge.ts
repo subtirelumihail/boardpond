@@ -86,6 +86,8 @@ export function mergeData(base: AppData | null, local: AppData, remote: AppData,
   }
 
   return {
+    // Fields only one side knows about (from a newer version) are kept.
+    ...remote,
     ...local,
     projects: fixedProjects,
     stories: renumbered.size ? stories.map((s) => (renumbered.has(s.id) ? { ...s, number: renumbered.get(s.id)! } : s)) : stories,

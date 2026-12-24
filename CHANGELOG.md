@@ -7,6 +7,9 @@ Add new entries under **Unreleased** as you go. `pnpm release <version>` moves t
 
 ## [Unreleased]
 
+### Fixed
+- Saving no longer drops data this version doesn't know about. Before, an older app or command line opened alongside a newer one could wipe newer fields (this is how 0.2.0 lost the comments and history written by 0.3.0).
+
 ## [0.3.0] - 2026-12-24
 
 ### Added

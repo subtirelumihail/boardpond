@@ -132,6 +132,9 @@ export function normalizeData(raw: unknown): AppData {
   const r = raw as Partial<AppData>;
   const arr = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
   return {
+    // Keep fields this version doesn't know (written by a newer app or the command line), so saving
+    // here never wipes them.
+    ...(r as object),
     version: 1,
     projects: arr<Project>(r.projects),
     stories: arr<Story>(r.stories).map((s) => ({
