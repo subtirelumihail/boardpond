@@ -38,7 +38,13 @@ export function EpicsView({ project }: { project: Project }) {
 
   return (
     <div className="split">
-      <SplitList title="Epics" newLabel="New epic (N)" onNew={() => setCreating(true)}>
+      <SplitList
+        title="Epics"
+        newLabel="New epic (N)"
+        onNew={() => setCreating(true)}
+        newOpensList
+        rail={epics.map((e) => ({ id: e.id, title: e.name, color: e.color, active: e.id === current?.id, onSelect: () => useUi.setState({ openEpicId: e.id }) }))}
+      >
         <div className="search notes-search">
           <Search size={14} />
           <input placeholder="Search epics…" value={q} onChange={(e) => setQ(e.target.value)} />

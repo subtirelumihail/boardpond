@@ -418,7 +418,15 @@ input, textarea, select { font: inherit; color: inherit; }
 .notes-list, .split-list { width: 290px; flex-shrink: 0; border-right: 1px solid var(--border); display: flex; flex-direction: column; background: color-mix(in srgb, var(--column) 55%, var(--page)); }
 .notes-list-header { display: flex; align-items: center; gap: 4px; padding: 16px 14px 10px; }
 .notes-list-header .list-title-h { flex: 1; min-width: 0; }
-.split-list.collapsed { width: 48px; align-items: center; gap: 6px; padding-top: 16px; }
+.split-list.collapsed { width: 52px; align-items: center; gap: 6px; padding-top: 16px; }
+.rail-items { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 8px; padding: 8px 0 12px; border-top: 1px solid var(--border); overflow-y: auto; min-height: 0; flex: 1; width: 100%; }
+.rail-item {
+  width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12.5px; font-weight: 650; color: var(--text-2); background: color-mix(in srgb, var(--text) 7%, transparent);
+  border: 0; cursor: pointer; transition: transform .1s, box-shadow .1s;
+}
+.rail-item:hover { transform: scale(1.06); }
+.rail-item.active { box-shadow: 0 0 0 2px var(--page), 0 0 0 4px var(--accent); }
 .project-switch { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 8px; border-radius: 8px; font-weight: 650; font-size: 15px; }
 .project-switch:hover { background: var(--hover); }
 .project-switch-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

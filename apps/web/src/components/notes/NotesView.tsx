@@ -53,7 +53,12 @@ export function NotesView({ project }: { project: Project }) {
 
   return (
     <div className="split">
-      <SplitList title="Notes" newLabel="New note (N)" onNew={create}>
+      <SplitList
+        title="Notes"
+        newLabel="New note (N)"
+        onNew={create}
+        rail={[...notes.filter((n) => n.pinned), ...notes.filter((n) => !n.pinned)].map((n) => ({ id: n.id, title: n.title, active: n.id === current?.id, onSelect: () => useUi.setState({ openNoteId: n.id }) }))}
+      >
         <div className="search notes-search">
           <Search size={14} />
           <input placeholder="Search notes…" value={q} onChange={(e) => setQ(e.target.value)} />
