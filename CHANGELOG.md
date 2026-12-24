@@ -15,8 +15,8 @@ Add new entries under **Unreleased** as you go. `pnpm release <version>` moves t
 - **Track your AI agents**: agents working through the CLI or MCP server show under their own name. The MCP server now gives agents a guide on how to work: move a card to In Progress before starting, comment on every move with why and what was done, split bigger work into sub tasks, update the description when finished. Settings → Command line & AI agents has the same guide to paste into `CLAUDE.md` / `AGENTS.md`.
 - CLI: `story comment`, `story comments`, `story history`, `--comment` on `story move` and `story update`, and `--as "Name"` (or `BOARDPOND_ACTOR`) to say who is making changes. MCP: `add_comment`, `get_story_history`; `move_story` asks for a comment.
 - `story list --limit N` and MCP `limit`.
-- Collapse board columns into a narrow strip (header button or column menu). You can still drop cards on them.
-- Hide the list beside Notes and Epics to give the page more room.
+- Collapse board columns into a narrow strip (the button in each column header, or the column menu). A collapsed column opens while you drag a card over it and closes again after the drop.
+- Hide the list beside Notes and Epics to give the page more room. The collapsed rail still shows every note or epic (its first letter, in the epic's colour) and a New button.
 - Plugins can add fields to a story's details (`ctx.ui.setStoryFields`). The GitHub Sync plugin uses it to link each story to its issue.
 
 ### Changed
