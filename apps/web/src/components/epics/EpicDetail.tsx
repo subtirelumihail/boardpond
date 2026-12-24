@@ -44,7 +44,6 @@ export function EpicDetail({ epic, project }: { epic: Epic; project: Project }) 
   return (
     <div className="note-editor">
       <div className="note-toolbar">
-        <span className="muted small">Epic · {project.name}</span>
         <span className="spacer" />
         <button className="btn ghost sm" onClick={() => showEpicOnBoard(epic)}>
           <Columns3 size={14} /> Show on board
