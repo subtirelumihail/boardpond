@@ -2,6 +2,7 @@
  * `boardpond mcp`: a Model Context Protocol server on stdin/stdout (JSON-RPC, one message per line).
  * Every tool runs the matching CLI command, so agents get exactly the same rules and output.
  */
+import { agentInstructions, type Actor } from '@boardpond/core';
 import { runCli } from './cli';
 import { host } from './host';
 
@@ -45,10 +46,12 @@ const TOOLS: Tool[] = [
   { name: 'update_project', description: 'Rename a project or change its key, color or default story type.', props: { project: PROJECT, name: s('New name'), key: s('New key'), color: s('#hex color'), default_type: s('Type given to new stories when none is passed', ['task', 'feature', 'bug', 'improvement']) }, required: ['project'], cmd: ['project', 'update'], positional: ['project'], flags: { default_type: 'default-type' } },
 
   { name: 'list_stories', description: 'Stories in board order. Archived stories are left out unless archived=true.', props: { project: PROJECT, column: COLUMN, epic: EPIC, label: s('Label name'), priority: PRIORITY, search: s('Text to find in title/description'), parent: s('Only sub tasks of this story ID; "none" for top-level stories only'), archived: { type: 'boolean', description: 'Only archived stories' } }, cmd: ['story', 'list'] },
-  { name: 'get_story', description: 'One story with its description (Markdown), parent and sub tasks.', props: { id: STORY }, required: ['id'], cmd: ['story', 'show'], positional: ['id'] },
+  { name: 'get_story', description: 'One story in full: description (Markdown), parent, sub tasks, attachments and comments.', props: { id: STORY }, required: ['id'], cmd: ['story', 'show'], positional: ['id'] },
+  { name: 'add_comment', description: 'Comment on a story (Markdown), e.g. to say what you did, found or need. Shown in the app under your name.', props: { id: STORY, text: MD }, required: ['id', 'text'], cmd: ['story', 'comment'], positional: ['id'] },
+  { name: 'get_story_history', description: "A story's history: when it changed, what changed (column, title, priority…) and who changed it (the user or which agent).", props: { id: STORY, limit: { type: 'integer', description: 'Only the last N entries' } }, required: ['id'], cmd: ['story', 'history'], positional: ['id'] },
   { name: 'create_story', description: 'Add a story to a board. Unknown labels are created. Pass parent to create a sub task (project is then optional).', props: { project: PROJECT, title: s('Title'), column: COLUMN, description: MD, type: TYPE, priority: PRIORITY, labels: list('Label names'), epic: EPIC, due: DATE, parent: PARENT }, required: ['title'], cmd: ['story', 'add'], positional: ['title'] },
-  { name: 'update_story', description: 'Change a story. Only the fields you pass change.', props: { id: STORY, title: s('Title'), description: MD, column: COLUMN, type: TYPE, priority: PRIORITY, labels: list('Replace all labels'), add_labels: list('Labels to add'), remove_labels: list('Labels to remove'), epic: EPIC, due: DATE, parent: PARENT }, required: ['id'], cmd: ['story', 'update'], positional: ['id'], flags: { add_labels: 'add-labels', remove_labels: 'remove-labels' } },
-  { name: 'move_story', description: 'Move a story to another column (to the bottom).', props: { id: STORY, column: COLUMN }, required: ['id', 'column'], cmd: ['story', 'move'], positional: ['id', 'column'] },
+  { name: 'update_story', description: 'Change a story. Only the fields you pass change. When you change its column, also pass comment: why, and what you did.', props: { id: STORY, comment: s('A comment to add with this change (Markdown): why, and what you did. Expected when column changes.'), title: s('Title'), description: MD, column: COLUMN, type: TYPE, priority: PRIORITY, labels: list('Replace all labels'), add_labels: list('Labels to add'), remove_labels: list('Labels to remove'), epic: EPIC, due: DATE, parent: PARENT }, required: ['id'], cmd: ['story', 'update'], positional: ['id'], flags: { add_labels: 'add-labels', remove_labels: 'remove-labels' } },
+  { name: 'move_story', description: "Move a story to another column (to the bottom), with a comment saying why you moved it and what you did (the user reads it on the card). E.g. to In Progress: what you're about to do; to Done: what you did and how you checked it.", props: { id: STORY, column: COLUMN, comment: s('Why you moved it and what you did (Markdown). Posted as your comment on the story.') }, required: ['id', 'column', 'comment'], cmd: ['story', 'move'], positional: ['id', 'column'] },
   { name: 'duplicate_stories', description: 'Copy stories (with their sub tasks), in the same project or into another one (to = project key). In another project, columns, labels and epics are matched by name; missing labels are created. Returns the copies.', props: { ids: list('Story IDs'), to: s('Project key to copy into (default: same project)'), no_subtasks: { type: 'boolean', description: "Don't copy sub tasks" } }, required: ['ids'], cmd: ['story', 'duplicate'], positional: ['ids'], flags: { no_subtasks: 'no-subtasks' } },
   { name: 'archive_stories', description: 'Archive stories (off the board, kept, can be restored). Prefer this to deleting.', props: { ids: list('Story IDs') }, required: ['ids'], cmd: ['story', 'archive'], positional: ['ids'] },
   { name: 'restore_stories', description: 'Bring archived stories back to their column.', props: { ids: list('Story IDs') }, required: ['ids'], cmd: ['story', 'unarchive'], positional: ['ids'] },
@@ -65,10 +68,8 @@ const TOOLS: Tool[] = [
   { name: 'create_label', description: 'Create a label in a project.', props: { project: PROJECT, name: s('Label name'), color: s('#hex color') }, required: ['project', 'name'], cmd: ['label', 'create'], positional: ['name'] },
 ];
 
-const INSTRUCTIONS = `Boardpond is the user's local project board (desktop app). Projects have keys (WEB); stories have IDs like WEB-12.
-Call list_projects first. Columns can be named or given by status type (backlog, todo, doing, done).
-Descriptions are Markdown; reference another item with a link like [WEB-12](#pb:story/WEB-12), [Payments](#pb:epic/Payments) or [Ideas](#pb:note/Ideas). Prefer archive_stories to delete_stories; delete only when the user asks.
-Every change shows in the open app within a second.`;
+/** Sent to the agent when it connects: how to work with the board (the same guide the app offers for CLAUDE.md / AGENTS.md). */
+const INSTRUCTIONS = agentInstructions(null);
 
 function toArgv(tool: Tool, input: Json): string[] {
   const argv = [...tool.cmd];
@@ -91,11 +92,21 @@ function toArgv(tool: Tool, input: Json): string[] {
   return argv;
 }
 
+/** The MCP client ("claude-code" → "Claude Code"), so changes in the story history say which agent made them. */
+let client: Actor | undefined;
+const CLIENT_NAMES: Record<string, string> = { 'claude-code': 'Claude Code', 'claude-ai': 'Claude', 'cursor-vscode': 'Cursor', cursor: 'Cursor', 'gemini-cli-mcp-client': 'Gemini CLI', codex: 'Codex', 'codex-mcp-client': 'Codex', windsurf: 'Windsurf', zed: 'Zed', 'Visual Studio Code': 'VS Code' };
+function clientActor(info: unknown): Actor | undefined {
+  const name = typeof (info as { name?: unknown })?.name === 'string' ? ((info as { name: string }).name).trim() : '';
+  if (!name) return undefined;
+  const nice = CLIENT_NAMES[name] ?? CLIENT_NAMES[name.toLowerCase()] ?? name.replace(/[-_]+/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase());
+  return { kind: 'agent', name: nice };
+}
+
 async function callTool(name: string, input: Json) {
   const tool = TOOLS.find((t) => t.name === name);
   if (!tool) return { content: [{ type: 'text', text: `Unknown tool ${name}` }], isError: true };
   let text = '';
-  const code = await runCli(toArgv(tool, input ?? {}), (t) => (text += t));
+  const code = await runCli(toArgv(tool, input ?? {}), (t) => (text += t), { actor: client, compact: true });
   return { content: [{ type: 'text', text: text.trim() }], isError: code !== 0 };
 }
 
@@ -115,6 +126,7 @@ export async function runMcp(): Promise<number> {
     if (id === undefined) continue; // notifications (initialized, cancelled, …)
     try {
       if (method === 'initialize') {
+        client = clientActor(params.clientInfo);
         send({
           id,
           result: {

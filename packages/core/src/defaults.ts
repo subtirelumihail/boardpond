@@ -67,5 +67,5 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 export function emptyData(): AppData {
-  return { version: 1, projects: [], stories: [], epics: [], notes: [], settings: { ...DEFAULT_SETTINGS } };
+  return { version: 1, projects: [], stories: [], epics: [], notes: [], comments: [], history: [], settings: { ...DEFAULT_SETTINGS } };
 }

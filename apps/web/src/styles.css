@@ -1117,3 +1117,36 @@ kbd { font-family: var(--font); font-size: 11.5px; min-width: 20px; display: inl
 .about-link { display: inline-flex; align-items: center; gap: 4px; height: 30px; color: var(--text-2); }
 .about-link:hover { color: var(--accent-text); }
 .about-footer { margin-top: 18px; font-size: 12px; }
+
+/* ============================== Story activity: comments & history ============================== */
+.activity { margin-top: 24px; }
+.activity-tabs { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.activity-tabs .section-label { margin: 0; }
+.segmented.sm button { height: 24px; padding: 0 9px; font-size: 12px; }
+.activity-item { display: flex; gap: 10px; padding: 7px 0; }
+.activity-item.history { font-size: 13px; color: var(--text-2); line-height: 1.5; align-items: flex-start; }
+.activity-body { flex: 1; min-width: 0; }
+.activity-head { display: flex; align-items: center; gap: 8px; min-height: 22px; }
+.activity-who { font-weight: 600; color: var(--text); }
+.activity-when { font-size: 12px; color: var(--subtle); }
+.activity-tools { margin-left: auto; display: flex; gap: 2px; opacity: 0; transition: opacity .12s; }
+.activity-item:hover .activity-tools, .activity-tools:focus-within { opacity: 1; }
+.comment-text { font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; margin: 2px 0 0 -6px; }
+.comment-text .bn-editor { padding: 0 6px; background: transparent; }
+.comment-text .bn-block-outer { line-height: 1.55; }
+.actor-icon {
+  width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text-2);
+}
+.actor-icon.actor-user { background: var(--accent-soft); color: var(--accent-text); }
+.actor-icon.actor-agent { background: color-mix(in srgb, #8e4ec6 16%, transparent); color: #8e4ec6; }
+.history-value { font-weight: 550; color: var(--text); }
+.history-none { color: var(--subtle); font-style: italic; }
+.activity-empty { font-size: 13px; color: var(--muted); padding: 6px 0; }
+.comment-box { margin-top: 6px; }
+.comment-box textarea {
+  width: 100%; resize: none; overflow: hidden; border: 1px solid var(--border); border-radius: 8px; background: var(--page); color: var(--text);
+  padding: 8px 10px; font: inherit; font-size: 14px; line-height: 1.5; outline: 0;
+}
+.comment-box textarea:focus { border-color: var(--border-strong); }
+.comment-box-actions { display: flex; gap: 6px; margin-top: 6px; }

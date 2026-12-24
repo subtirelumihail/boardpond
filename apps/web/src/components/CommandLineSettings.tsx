@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { agentInstructions } from '@boardpond/core';
 import { Check, Copy, Terminal } from 'lucide-react';
 import { isTauri } from '../platform/env';
 import { toast } from './ui/Toast';
@@ -13,18 +14,6 @@ interface CliStatus {
 
 const invoke = async <T,>(cmd: string) => (await import('@tauri-apps/api/core')).invoke<T>(cmd);
 const shellQuote = (s: string) => (/[\s'"]/.test(s) ? `"${s}"` : s);
-
-function agentInstructions(cmd: string) {
-  return `## Boardpond
-My project board is the Boardpond desktop app. Read and change it with the \`${cmd}\` command:
-- Run \`${cmd} help\` once for the full reference.
-- Always pass \`--json\`. Start with \`${cmd} project list --json\` to get project keys.
-- Story IDs look like WEB-12. Columns can be named or given as backlog, todo, doing, done.
-- Descriptions are Markdown. Archive instead of deleting unless I ask (\`story archive\`).
-- Examples: \`${cmd} story add "Title" --project WEB --column todo --labels Backend --json\`,
-  \`${cmd} story move WEB-12 done --json\`, \`${cmd} epic list --project WEB --json\`.
-`;
-}
 
 function CopyRow({ label, text, display }: { label: string; text: string; display?: string }) {
   const [copied, setCopied] = useState(false);

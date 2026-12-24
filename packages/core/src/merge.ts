@@ -8,10 +8,14 @@
  *  - changed on both sides           → the newer `updatedAt` wins (tie: remote)
  *  - created on either side          → kept
  *  - deleted on one side, untouched on the other → deleted; edited on the other → kept
+ * Comments and history entries are records too, so both writers' entries are kept.
  * Then story numbers are made unique again and `nextNumber` never goes backwards, so IDs like
  * WEB-12 are never handed out twice.
  */
-import type { AppData, Project, Story } from './types';
+import type { AppData, HistoryEntry, Project, Story } from './types';
+
+/** History from two writers, back in time order. */
+const sortHistory = (h: HistoryEntry[]) => [...h].sort((a, b) => a.at - b.at);
 
 type Rec = { id: string; updatedAt?: number };
 
@@ -47,7 +51,7 @@ function mergeList<T extends Rec>(base: T[], local: T[], remote: T[]): T[] {
  * The CLI passes 'local' (it already printed "Created WEB-20"); the app keeps the file's ('remote').
  */
 export function mergeData(base: AppData | null, local: AppData, remote: AppData, keepNumbers: 'local' | 'remote' = 'remote'): AppData {
-  const B = base ?? { ...remote, projects: [], stories: [], epics: [], notes: [] };
+  const B = base ?? { ...remote, projects: [], stories: [], epics: [], notes: [], comments: [], history: [] };
   const projects = mergeList(B.projects, local.projects, remote.projects);
   const stories = mergeList(B.stories, local.stories, remote.stories);
   const winners = new Set((keepNumbers === 'remote' ? remote : local).stories.map((s) => s.id));
@@ -87,6 +91,8 @@ export function mergeData(base: AppData | null, local: AppData, remote: AppData,
     stories: renumbered.size ? stories.map((s) => (renumbered.has(s.id) ? { ...s, number: renumbered.get(s.id)! } : s)) : stories,
     epics: mergeList(B.epics, local.epics, remote.epics),
     notes: mergeList(B.notes, local.notes, remote.notes),
+    comments: mergeList(B.comments ?? [], local.comments ?? [], remote.comments ?? []),
+    history: sortHistory(mergeList(B.history ?? [], local.history ?? [], remote.history ?? [])),
     settings: local.settings,
   };
 }

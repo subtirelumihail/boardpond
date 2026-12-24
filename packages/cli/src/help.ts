@@ -11,6 +11,9 @@ GLOBAL FLAGS
   --json              Machine-readable JSON output (errors become {"error": "..."})
   --data <file>       Use another data file (or set BOARDPOND_DATA)
   --project <KEY>     Project by key, name or id. Optional when only one project exists.
+  --as "Name"         Who is making the change, shown in story history and on comments
+                      (or set BOARDPOND_ACTOR). Claude Code and Gemini CLI are recognised
+                      on their own; otherwise changes show as "Command line".
 
 PROJECTS
   project list
@@ -24,7 +27,11 @@ STORIES
              [--label Frontend] [--priority high] [--search text] [--archived | --all]
              [--parent WEB-12|none]           (sub tasks of a story / only top-level stories)
   story show WEB-12
-      Includes "attachments": [{name, type, size, path}] (path = the file on disk, readable by agents).
+      Includes "attachments": [{name, type, size, path}] (path = the file on disk, readable by agents)
+      and "comments".
+  story comment WEB-12 "Text"                (Markdown; - reads stdin, @file.md reads a file)
+  story comments WEB-12
+  story history WEB-12 [--limit N]           (when it changed, what changed and who changed it)
   story add "Title" --project KEY [--column "To Do"] [--description TEXT]
              [--type task|feature|bug|improvement] [--priority none|low|medium|high|urgent]
              [--labels "Frontend,Backend"] [--epic "Epic name"] [--due YYYY-MM-DD]
@@ -32,7 +39,8 @@ STORIES
   story update WEB-12 [--title ...] [--description ...] [--column ...] [--type ...]
              [--priority ...] [--labels a,b|none] [--add-labels a,b] [--remove-labels a,b]
              [--epic "Epic name"|none] [--due YYYY-MM-DD|none] [--parent WEB-12|none]
-  story move WEB-12 "Done"
+  story move WEB-12 "Done" [--comment "Why, and what was done"]
+             (--comment also works on story update; agents: always say why you moved a card)
   story duplicate WEB-12 [WEB-13 ...] [--to KEY] [--no-subtasks]
                                             (aliases: copy, clone; --to copies into another project,
                                              matching columns/labels/epics by name)
@@ -85,5 +93,7 @@ EXAMPLES
   boardpond epic create "Onboarding" --project APP --due 2027-02-01
   boardpond story add "Build sign-up screen" --project APP --epic Onboarding --labels Frontend --priority high
   boardpond story move APP-1 doing
-  boardpond story list --project APP --json
+  boardpond story list --project APP --column todo --json
+  boardpond story comment APP-1 "Done: the form validates emails now"
+  boardpond story history APP-1
 `;

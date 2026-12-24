@@ -1,9 +1,10 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { DEFAULT_SETTINGS, defaultColumns, defaultLabels, emptyData, PROJECT_COLORS } from './defaults';
 import { orderBetween, sortByOrder } from './filters';
+import { recordHistory } from './history';
 import { sanitizeKey, suggestKey, uid } from './ids';
 import type { StorageAdapter } from './storage';
-import { EMPTY_RICH_TEXT, type AppData, type Column, type ColumnKind, type Epic, type Label, type Note, type Project, type RichText, type Settings, type Story } from './types';
+import { EMPTY_RICH_TEXT, USER_ACTOR, type Actor, type Comment, type HistoryEntry, type AppData, type Column, type ColumnKind, type Epic, type Label, type Note, type Project, type RichText, type Settings, type Story } from './types';
 
 export const STORAGE_KEY = 'boardpond:data';
 
@@ -32,10 +33,18 @@ export type StoryPatch = Partial<Omit<Story, 'id' | 'projectId' | 'number' | 'cr
 export interface AppState {
   hydrated: boolean;
   data: AppData;
+  /** Who is making changes: written into story history and new comments. The app is the user; the CLI says which agent. */
+  actor: Actor;
+  setActor(actor: Actor): void;
 
   hydrate(seed?: (api: AppState) => void): Promise<void>;
   flush(): Promise<void>;
   replaceData(data: AppData): void;
+  /**
+   * Any change to the data, recorded in story history as made by `actor` (default: the current one).
+   * For plugins that change stories directly: `change((d) => …, { kind: 'plugin', name: 'GitHub Sync' })`.
+   */
+  change(fn: (data: AppData) => AppData, actor?: Actor): void;
 
   // settings
   updateSettings(patch: Partial<Settings>): void;
@@ -86,6 +95,12 @@ export interface AppState {
   archiveStories(ids: string[]): void;
   unarchiveStories(ids: string[]): void;
 
+  // comments
+  /** Adds a comment to a story, by `author` (default: the current actor). */
+  addComment(storyId: string, text: string, author?: Actor): Comment;
+  updateComment(id: string, text: string): void;
+  deleteComment(id: string): void;
+
   // epics
   createEpic(projectId: string, input: NewEpicInput): Epic;
   updateEpic(id: string, patch: Partial<Omit<Epic, 'id' | 'projectId' | 'createdAt'>>): void;
@@ -130,6 +145,8 @@ export function normalizeData(raw: unknown): AppData {
     })),
     epics: arr<Epic>(r.epics).map((e) => ({ ...e, description: toRichText(e.description) })),
     notes: arr<Note>(r.notes).map((n) => ({ ...n, pinned: !!n.pinned })),
+    comments: arr<Comment>(r.comments).filter((c) => c && c.id && c.storyId).map((c) => ({ ...c, text: String(c.text ?? ''), author: c.author ?? { ...USER_ACTOR } })),
+    history: arr<HistoryEntry>(r.history).filter((h) => h && h.id && h.storyId).map((h) => ({ ...h, actor: h.actor ?? { ...USER_ACTOR }, changes: Array.isArray(h.changes) ? h.changes : [] })),
     settings: { ...DEFAULT_SETTINGS, ...(r.settings ?? {}) },
   };
 }
@@ -150,7 +167,8 @@ export function createAppStore(storage: StorageAdapter, opts: { key?: string; sa
 
   const store = createStore<AppState>()((set, get) => {
     const now = () => Date.now();
-    const mutate = (fn: (d: AppData) => AppData) => set((s) => ({ data: fn(s.data) }));
+    // Every change to stories goes through here, so it also lands in their history (with who made it).
+    const mutate = (fn: (d: AppData) => AppData) => set((s) => ({ data: recordHistory(s.data, fn(s.data), s.actor) }));
     const mapProject = (d: AppData, id: string, fn: (p: Project) => Project): AppData => ({
       ...d,
       projects: d.projects.map((p) => (p.id === id ? { ...fn(p), updatedAt: now() } : p)),
@@ -159,6 +177,11 @@ export function createAppStore(storage: StorageAdapter, opts: { key?: string; sa
     return {
       hydrated: false,
       data: emptyData(),
+      actor: { ...USER_ACTOR },
+
+      setActor(actor) {
+        set({ actor });
+      },
 
       async hydrate(seed) {
         let data = emptyData();
@@ -176,6 +199,10 @@ export function createAppStore(storage: StorageAdapter, opts: { key?: string; sa
 
       replaceData(data) {
         set({ data: normalizeData(data) });
+      },
+
+      change(fn, actor) {
+        set((s) => ({ data: recordHistory(s.data, fn(s.data), actor ?? s.actor) }));
       },
 
       updateSettings(patch) {
@@ -593,6 +620,27 @@ export function createAppStore(storage: StorageAdapter, opts: { key?: string; sa
             return { ...s, columnId, order, archivedAt: null, updatedAt: t };
           }),
         }));
+      },
+
+      addComment(storyId, text, author) {
+        const story = get().data.stories.find((s) => s.id === storyId);
+        if (!story) throw new Error('Story not found');
+        const body = text.trim();
+        if (!body) throw new Error('A comment needs some text');
+        const t = now();
+        const comment: Comment = { id: uid(), storyId, projectId: story.projectId, text: body, author: author ?? get().actor, createdAt: t, updatedAt: t };
+        mutate((d) => ({ ...d, comments: [...d.comments, comment] }));
+        return comment;
+      },
+
+      updateComment(id, text) {
+        const body = text.trim();
+        if (!body) return;
+        mutate((d) => ({ ...d, comments: d.comments.map((c) => (c.id === id && c.text !== body ? { ...c, text: body, updatedAt: now() } : c)) }));
+      },
+
+      deleteComment(id) {
+        mutate((d) => ({ ...d, comments: d.comments.filter((c) => c.id !== id) }));
       },
 
       createEpic(projectId, input) {

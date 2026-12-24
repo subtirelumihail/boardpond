@@ -10,7 +10,11 @@ import {
   sortByOrder,
   STORY_TYPES,
   storyKey,
+  actorName,
+  type Actor,
   type AppState,
+  type Comment,
+  type HistoryEntry,
   type ColumnKind,
   type Epic,
   type Priority,
@@ -39,6 +43,8 @@ interface Ctx {
   json: boolean;
   file: string;
   out: (text: string) => void;
+  /** Indent JSON for people; agents (MCP) get it compact. */
+  indent: number;
 }
 
 const flag = (c: Ctx, name: string): string | undefined => {
@@ -52,7 +58,11 @@ const isNone = (v: string) => ['none', 'null', ''].includes(v.trim().toLowerCase
 
 function readText(v: string): string {
   if (v === '-') return host().readStdin();
-  if (v.startsWith('@')) return host().readFile(v.slice(1)) ?? fail(`File not found: ${v.slice(1)}`);
+  // @path reads a file; text that merely starts with @ (like "@sam please check") is kept as it is.
+  if (v.startsWith('@') && !/\s/.test(v)) {
+    const file = host().readFile(v.slice(1));
+    if (file != null) return file;
+  }
   return v.replace(/\\n/g, '\n');
 }
 /** Descriptions are stored as markdown text; the app renders it as rich text when opened. */
@@ -180,9 +190,33 @@ function storyOut(c: Ctx, st: Story) {
     // The file sits next to the data file (desktop app), so an AI agent can open it.
     attachments: (st.attachments ?? []).map((a) => ({ name: a.name, type: a.type, size: a.size, path: attachmentPath(c.file, a.id) })),
     description: st.description.text,
+    comments: c.s.data.comments.filter((x) => x.storyId === st.id).sort((a, b) => a.createdAt - b.createdAt).map(commentOut),
     createdAt: new Date(st.createdAt).toISOString(),
     updatedAt: new Date(st.updatedAt).toISOString(),
   };
+}
+
+/** `--comment "…"` on move/update: why the story changed and what was done, as a comment by the same actor. */
+function addMoveComment(c: Ctx, storyId: string) {
+  const text = flag(c, 'comment');
+  if (text !== undefined && readText(text).trim()) c.s.addComment(storyId, readText(text));
+}
+
+const iso = (t: number) => new Date(t).toISOString();
+
+function commentOut(cm: Comment) {
+  return { id: cm.id, author: actorName(cm.author), authorKind: cm.author.kind, text: cm.text, createdAt: iso(cm.createdAt), ...(cm.updatedAt !== cm.createdAt ? { editedAt: iso(cm.updatedAt) } : {}) };
+}
+
+function historyOut(h: HistoryEntry) {
+  return { at: iso(h.updatedAt ?? h.at), by: actorName(h.actor), byKind: h.actor.kind, action: h.action, changes: h.changes };
+}
+
+function historyLine(o: ReturnType<typeof historyOut>) {
+  const what = o.changes.length
+    ? o.changes.map((x) => (x.field === 'description' ? 'description edited' : `${x.field}: ${x.from ?? '—'} → ${x.to ?? '—'}`)).join('; ')
+    : o.action;
+  return `${o.at.replace('T', ' ').slice(0, 16)}  ${pad(o.by, 14)} ${what}`;
 }
 
 function epicOut(c: Ctx, e: Epic) {
@@ -225,7 +259,7 @@ function projectOut(c: Ctx, p: Project) {
 /* ------------------------------------------------------------------ */
 
 function print(c: Ctx, data: unknown, human: () => string) {
-  c.out(c.json ? JSON.stringify(data, null, 2) + '\n' : human() + '\n');
+  c.out(c.json ? JSON.stringify(data, null, c.indent || undefined) + '\n' : human() + '\n');
 }
 
 const pad = (s: string, n: number) => (s.length >= n ? s : s + ' '.repeat(n - s.length));
@@ -251,6 +285,7 @@ function storyDetail(o: ReturnType<typeof storyOut>) {
       ? `  sub tasks (${o.subtasks.filter((x) => x.status === 'done').length}/${o.subtasks.length} done):\n${o.subtasks.map((x) => `    [${x.status === 'done' ? 'x' : ' '}] ${pad(x.id, 9)} ${x.title}`).join('\n')}`
       : '',
     o.description.trim() ? `\n${o.description.trim()}` : '',
+    o.comments.length ? `\ncomments:\n${o.comments.map((x) => `  ${x.createdAt.replace('T', ' ').slice(0, 16)}  ${x.author}: ${x.text.replace(/\n/g, '\n    ')}`).join('\n')}` : '',
   ]
     .filter((x) => x !== '')
     .join('\n');
@@ -407,6 +442,26 @@ const commands: Record<string, Record<string, Handler>> = {
       const o = storyOut(c, findStory(c, need(ref, 'story ID, e.g. WEB-12')));
       print(c, o, () => storyDetail(o));
     },
+    comment(c, [ref, text]) {
+      const st = findStory(c, need(ref, 'story ID'));
+      const body = readText(need(text ?? flag(c, 'text'), 'comment text: boardpond story comment WEB-12 "Text" (or - to read stdin)'));
+      if (!body.trim()) fail('The comment is empty');
+      const cm = c.s.addComment(st.id, body);
+      const o = commentOut(cm);
+      print(c, { story: storyKey(c.s.data.projects.find((p) => p.id === st.projectId), st), ...o }, () => `Commented on ${storyKey(c.s.data.projects.find((p) => p.id === st.projectId), st)} as ${o.author}`);
+    },
+    comments(c, [ref]) {
+      const st = findStory(c, need(ref, 'story ID'));
+      const out = c.s.data.comments.filter((x) => x.storyId === st.id).sort((a, b) => a.createdAt - b.createdAt).map(commentOut);
+      print(c, out, () => (out.length ? out.map((x) => `${x.createdAt.replace('T', ' ').slice(0, 16)}  ${x.author}: ${x.text}`).join('\n') : 'No comments.'));
+    },
+    history(c, [ref]) {
+      const st = findStory(c, need(ref, 'story ID'));
+      let out = c.s.data.history.filter((h) => h.storyId === st.id).map(historyOut);
+      const limit = flag(c, 'limit');
+      if (limit !== undefined) out = out.slice(-Math.max(1, Number(limit) || 1));
+      print(c, out, () => (out.length ? out.map(historyLine).join('\n') : 'No history yet.'));
+    },
     add(c, [title]) {
       const parentRef = flag(c, 'parent');
       const parent = parentRef && !isNone(parentRef) ? findStory(c, parentRef) : undefined;
@@ -454,6 +509,7 @@ const commands: Record<string, Record<string, Handler>> = {
       }
       if (Object.keys(patch).length) c.s.updateStory(st.id, patch);
       if (flag(c, 'column')) c.s.moveStory(st.id, findColumn(p, flag(c, 'column')!).id, Number.MAX_SAFE_INTEGER);
+      addMoveComment(c, st.id);
       const o = storyOut(c, c.s.data.stories.find((x) => x.id === st.id)!);
       print(c, o, () => `Updated ${o.id}\n${storyDetail(o)}`);
     },
@@ -461,6 +517,7 @@ const commands: Record<string, Record<string, Handler>> = {
       const st = findStory(c, need(ref, 'story ID'));
       const p = c.s.data.projects.find((x) => x.id === st.projectId)!;
       c.s.moveStory(st.id, findColumn(p, need(column ?? flag(c, 'column'), 'target column')).id, Number.MAX_SAFE_INTEGER);
+      addMoveComment(c, st.id);
       const o = storyOut(c, c.s.data.stories.find((x) => x.id === st.id)!);
       print(c, o, () => `Moved ${o.id} to ${o.column}`);
     },
@@ -563,8 +620,27 @@ const VERBS: Record<string, string> = { copy: 'duplicate', clone: 'duplicate', l
 /* entry                                                               */
 /* ------------------------------------------------------------------ */
 
-/** Run one command. Output goes to `out`; returns the exit code (0 ok, 1 error). */
-export async function runCli(argv: string[], emit: (text: string) => void = (t) => host().out(t)): Promise<number> {
+/** Known AI coding agents, by an environment variable they set for the commands they run. */
+const AGENT_ENV: [string, string][] = [
+  ['CLAUDECODE', 'Claude Code'],
+  ['GEMINI_CLI', 'Gemini CLI'],
+];
+
+/**
+ * Who is running this command, for story history and comments: `--as "Name"`, then the MCP client
+ * (`viaMcp`), then BOARDPOND_ACTOR, then a known agent's environment variable, else the command line.
+ */
+export function resolveActor(asFlag: string | undefined, viaMcp?: Actor): Actor {
+  if (asFlag?.trim()) return { kind: 'agent', name: asFlag.trim() };
+  if (viaMcp) return viaMcp;
+  const env = host().env('BOARDPOND_ACTOR');
+  if (env?.trim()) return { kind: 'agent', name: env.trim() };
+  for (const [v, name] of AGENT_ENV) if (host().env(v)) return { kind: 'agent', name };
+  return { kind: 'cli' };
+}
+
+/** Run one command. Output goes to `out`; returns the exit code (0 ok, 1 error). `actor`: who's calling (the MCP server passes its client). */
+export async function runCli(argv: string[], emit: (text: string) => void = (t) => host().out(t), opts: { actor?: Actor; compact?: boolean } = {}): Promise<number> {
   const args = parseArgs(argv);
   // Output is held back until the change is saved, so a failed save never reports success.
   let buffered = '';
@@ -596,8 +672,9 @@ export async function runCli(argv: string[], emit: (text: string) => void = (t) 
     locked = file;
     const store = createAppStore(fileStorage(file));
     await store.getState().hydrate();
+    store.getState().setActor(resolveActor(typeof args.flags.as === 'string' ? args.flags.as : undefined, opts.actor));
     const before = store.getState().data;
-    handler({ s: new Proxy({} as AppState, { get: (_t, k) => (store.getState() as never)[k] }), args, json, file, out }, rest);
+    handler({ s: new Proxy({} as AppState, { get: (_t, k) => (store.getState() as never)[k] }), args, json, file, out, indent: opts.compact ? 0 : 2 }, rest);
     if (store.getState().data !== before) {
       try {
         // Compare-and-merge: if the app saved while this command ran, keep its changes too.

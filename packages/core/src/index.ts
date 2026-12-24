@@ -6,3 +6,5 @@ export * from './storage';
 export * from './store';
 export * from './plugins';
 export * from './merge';
+export * from './history';
+export * from './agents';

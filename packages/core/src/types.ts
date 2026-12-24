@@ -115,6 +115,53 @@ export interface Note {
   updatedAt: number;
 }
 
+/**
+ * Who made a change. Changes made in the app are the user's; the CLI and the MCP server say which
+ * AI agent (or script) is using them, so the history shows who moved a card.
+ */
+export interface Actor {
+  /** 'user': someone in the app. 'agent': an AI agent. 'cli': the command line (no agent detected). 'plugin': a plugin. */
+  kind: 'user' | 'agent' | 'cli' | 'plugin';
+  /** Display name, e.g. "Claude Code" or "GitHub Sync". */
+  name?: string;
+}
+
+export const USER_ACTOR: Actor = { kind: 'user' };
+
+/** A comment on a story. */
+export interface Comment {
+  id: string;
+  storyId: string;
+  projectId: string;
+  /** Markdown. */
+  text: string;
+  author: Actor;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type HistoryField = 'title' | 'description' | 'column' | 'type' | 'priority' | 'labels' | 'epic' | 'due' | 'parent' | 'attachments';
+
+/** One changed field. Values are what was shown at the time (column and label names, story IDs…). The description is not copied: only that it changed. */
+export interface HistoryChange {
+  field: HistoryField;
+  from?: string | null;
+  to?: string | null;
+}
+
+/** One entry in a story's history: when, who and what changed. */
+export interface HistoryEntry {
+  id: string;
+  storyId: string;
+  projectId: string;
+  at: number;
+  actor: Actor;
+  action: 'created' | 'updated' | 'moved' | 'archived' | 'restored';
+  changes: HistoryChange[];
+  /** Last change folded into this entry (text edits a few minutes apart are kept as one entry). */
+  updatedAt?: number;
+}
+
 export type ThemePreference = 'system' | 'light' | 'dark';
 
 export interface Settings {
@@ -130,6 +177,10 @@ export interface AppData {
   stories: Story[];
   epics: Epic[];
   notes: Note[];
+  /** Comments on stories (a list of their own, so comments from the app and an agent merge cleanly). */
+  comments: Comment[];
+  /** Story history, oldest first. */
+  history: HistoryEntry[];
   settings: Settings;
 }
 

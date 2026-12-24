@@ -12,6 +12,7 @@ import { openContextMenu } from '../ui/ContextMenu';
 import { modKey } from '../../platform/env';
 import { DateInput } from '../ui/DateInput';
 import { ParentCrumb, ParentPicker, Subtasks } from './Subtasks';
+import { StoryActivity } from './StoryActivity';
 
 function useAutosize(ref: React.RefObject<HTMLTextAreaElement | null>, value: string) {
   useEffect(() => {
@@ -147,6 +148,8 @@ function StoryPanelInner({ storyId, onClose, floating }: { storyId: string; onCl
         <StoryAttachments story={story} />
 
         {!story.parentId && <Subtasks story={story} project={project} />}
+
+        <StoryActivity story={story} />
 
         <div className="panel-meta">
           Created {new Date(story.createdAt).toLocaleString()} · Updated {new Date(story.updatedAt).toLocaleString()}
