@@ -47,7 +47,7 @@ export function activate(ctx: PluginContext) {
 export function deactivate() {}
 ```
 
-**API v1 (`PluginContext`):** `app.store` (data + every action, `subscribe`), `app.ui`, `app.core`, `ui.registerView`, `ui.registerStoryMenuItem`, `ui.registerSyncButton` (a Sync button above Settings, enabled only when `outgoing`/`incoming` > 0; shows last synced), `ui.setProjectBadges` (an icon such as GitHub next to a project's name), `ui.toast`, `ui.confirm`, `ui.openStory`, `ui.showView`, `storage.get/set/delete/all`, `host.openExternal`, `host.oauthLoopback` (desktop), `markdown.fromBlocks/toBlocks` (note content ↔ Markdown), `attachments.get/put` (the files of story attachments), `onDispose`, `log`. The source of truth is [`apps/web/src/plugins/api.ts`](apps/web/src/plugins/api.ts).
+**API v1 (`PluginContext`):** `app.store` (data + every action, `subscribe`), `app.ui`, `app.core`, `ui.registerView`, `ui.registerStoryMenuItem`, `ui.registerSyncButton` (a Sync button above Settings, enabled only when `outgoing`/`incoming` > 0; shows last synced), `ui.setProjectBadges` (an icon such as GitHub next to a project's name), `ui.setStoryFields` (extra fields in a story's details, such as a link to its GitHub issue), `ui.toast`, `ui.confirm`, `ui.openStory`, `ui.showView`, `storage.get/set/delete/all`, `host.openExternal`, `host.oauthLoopback` (desktop), `markdown.fromBlocks/toBlocks` (note content ↔ Markdown), `attachments.get/put` (the files of story attachments), `onDispose`, `log`. The source of truth is [`apps/web/src/plugins/api.ts`](apps/web/src/plugins/api.ts).
 
 **Rules**
 - `id`: 2–64 chars from `a-z 0-9 . - _`. Keep it stable forever.

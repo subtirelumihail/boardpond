@@ -13,6 +13,7 @@ import { modKey } from '../../platform/env';
 import { DateInput } from '../ui/DateInput';
 import { ParentCrumb, ParentPicker, Subtasks } from './Subtasks';
 import { StoryActivity } from './StoryActivity';
+import { PluginStoryFields } from '../ProjectBadges';
 
 function useAutosize(ref: React.RefObject<HTMLTextAreaElement | null>, value: string) {
   useEffect(() => {
@@ -140,6 +141,7 @@ function StoryPanelInner({ storyId, onClose, floating }: { storyId: string; onCl
           <LabelPicker project={project} value={story.labelIds} onChange={(labelIds) => update({ labelIds })} />
           <span className="prop-label">Due date</span>
           <DateInput value={story.dueDate} onChange={(dueDate) => update({ dueDate })} placeholder="No due date" />
+          <PluginStoryFields storyId={story.id} />
         </div>
 
         <div className="section-label">Description</div>

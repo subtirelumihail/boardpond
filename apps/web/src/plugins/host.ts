@@ -15,7 +15,7 @@ import { isTauri } from '../platform/env';
 import { toast } from '../components/ui/Toast';
 import { confirmDialog } from '../components/ui/Confirm';
 import pkg from '../../package.json';
-import type { Disposable, HostAPI, OAuthLoopback, PluginContext, PluginModule, PluginView, ProjectBadge, StoryMenuItem, SyncButtonSpec, SyncButtonState } from './api';
+import type { Disposable, HostAPI, OAuthLoopback, PluginContext, PluginModule, PluginView, ProjectBadge, StoryField, StoryMenuItem, SyncButtonSpec, SyncButtonState } from './api';
 
 export const APP_VERSION: string = pkg.version;
 const REGISTRY_KEY = 'boardpond:plugins';
@@ -31,6 +31,7 @@ interface PluginsState {
   storyMenu: { pluginId: string; item: StoryMenuItem }[];
   syncButtons: SyncButtonEntry[];
   badges: (ProjectBadge & { pluginId: string })[];
+  fields: (StoryField & { pluginId: string })[];
 }
 
 export interface SyncButtonEntry {
@@ -41,7 +42,7 @@ export interface SyncButtonEntry {
 }
 let syncButtonKey = 0;
 
-export const usePlugins = create<PluginsState>(() => ({ loaded: false, installed: [], status: {}, views: [], storyMenu: [], syncButtons: [], badges: [] }));
+export const usePlugins = create<PluginsState>(() => ({ loaded: false, installed: [], status: {}, views: [], storyMenu: [], syncButtons: [], badges: [], fields: [] }));
 
 const storage = createPlatformStorage();
 const pluginData = new Map<string, Record<string, unknown>>();
@@ -165,6 +166,12 @@ function createContext(plugin: InstalledPlugin, disposables: Disposable[]): Plug
         const mine = badges.map((b) => ({ projectId: String(b.projectId), icon: b.icon, title: String(b.title ?? ''), pluginId: id }));
         usePlugins.setState((s) => ({ badges: [...s.badges.filter((x) => x.pluginId !== id), ...mine] }));
       },
+      setStoryFields(fields) {
+        const mine = (Array.isArray(fields) ? fields : [])
+          .filter((f) => f && f.storyId && f.label)
+          .map((f) => ({ storyId: String(f.storyId), label: String(f.label), text: String(f.text ?? ''), ...(f.url && /^https?:\/\//.test(String(f.url)) ? { url: String(f.url) } : {}), ...(f.icon ? { icon: f.icon } : {}), pluginId: id }));
+        usePlugins.setState((s) => ({ fields: [...s.fields.filter((x) => x.pluginId !== id), ...mine] }));
+      },
       showView(viewId) {
         setView(pluginViewKey(id, viewId));
       },
@@ -253,7 +260,7 @@ export async function deactivatePlugin(id: string, state: PluginStatus = { state
     runDisposables(id, r.disposables);
   }
   // Anything left over (registered outside track) is dropped too.
-  usePlugins.setState((s) => ({ views: s.views.filter((v) => v.pluginId !== id), storyMenu: s.storyMenu.filter((x) => x.pluginId !== id), syncButtons: s.syncButtons.filter((x) => x.pluginId !== id), badges: s.badges.filter((x) => x.pluginId !== id) }));
+  usePlugins.setState((s) => ({ views: s.views.filter((v) => v.pluginId !== id), storyMenu: s.storyMenu.filter((x) => x.pluginId !== id), syncButtons: s.syncButtons.filter((x) => x.pluginId !== id), badges: s.badges.filter((x) => x.pluginId !== id), fields: s.fields.filter((x) => x.pluginId !== id) }));
   const ui = useUi.getState();
   const open = parsePluginView(ui.view);
   if (open?.pluginId === id) setView('plugins');

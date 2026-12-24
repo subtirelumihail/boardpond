@@ -113,6 +113,19 @@ export interface ProjectBadge {
   title: string;
 }
 
+/** An extra field a plugin shows in a story's details, e.g. "GitHub: #12" linking to the issue. */
+export interface StoryField {
+  storyId: string;
+  /** Field name, shown on the left like Status or Priority. */
+  label: string;
+  /** The value, e.g. "#12". */
+  text: string;
+  /** Makes the value a link, opened in the browser. */
+  url?: string;
+  /** One of the app's built-in icons. */
+  icon?: 'github' | 'cloud' | 'link';
+}
+
 export interface UiAPI {
   registerView(view: PluginView): Disposable;
   registerStoryMenuItem(item: StoryMenuItem): Disposable;
@@ -123,6 +136,11 @@ export interface UiAPI {
   registerSyncButton(spec: SyncButtonSpec): SyncButton;
   /** Replace this plugin's project badges (pass [] to clear them). Cleared when the plugin is turned off. */
   setProjectBadges(badges: ProjectBadge[]): void;
+  /**
+   * Replace this plugin's extra story fields (pass [] to clear them). They show in the story's details, under
+   * the built-in fields. Cleared when the plugin is turned off. (Boardpond 0.3+)
+   */
+  setStoryFields(fields: StoryField[]): void;
   /** Switch the app to one of this plugin's views. */
   showView(viewId: string): void;
   openStory(storyId: string): void;

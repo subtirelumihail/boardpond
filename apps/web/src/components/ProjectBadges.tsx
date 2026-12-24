@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Cloud, Link2 } from 'lucide-react';
 import { usePlugins } from '../plugins/host';
+import { openExternal } from '../platform/links';
 import type { ProjectBadge } from '../plugins/api';
 
 /** The GitHub mark (lucide no longer ships brand icons). */
@@ -12,7 +13,7 @@ function GitHubMark({ size }: { size: number }) {
   );
 }
 
-const ICONS: Record<ProjectBadge['icon'], (size: number) => ReactNode> = {
+export const PLUGIN_ICONS: Record<ProjectBadge['icon'], (size: number) => ReactNode> = {
   github: (size) => <GitHubMark size={size} />,
   cloud: (size) => <Cloud size={size} />,
   link: (size) => <Link2 size={size} />,
@@ -27,9 +28,34 @@ export function ProjectBadges({ projectId, size = 12 }: { projectId: string | un
     <span className="project-badges">
       {mine.map((b, i) => (
         <span key={`${b.pluginId}-${i}`} className="project-badge" title={b.title} aria-label={b.title} role="img">
-          {(ICONS[b.icon] ?? ICONS.link)(size)}
+          {(PLUGIN_ICONS[b.icon] ?? PLUGIN_ICONS.link)(size)}
         </span>
       ))}
     </span>
+  );
+}
+
+/** Fields plugins add to a story's details (e.g. "GitHub  #12"), as rows of the story panel's property grid. */
+export function PluginStoryFields({ storyId }: { storyId: string }) {
+  const fields = usePlugins((s) => s.fields);
+  const mine = fields.filter((f) => f.storyId === storyId);
+  return (
+    <>
+      {mine.map((f, i) => (
+        <span key={`${f.pluginId}-${i}`} style={{ display: 'contents' }}>
+          <span className="prop-label">{f.label}</span>
+          <span className="plugin-field">
+            {f.icon && (PLUGIN_ICONS[f.icon] ?? PLUGIN_ICONS.link)(13)}
+            {f.url ? (
+              <a href={f.url} title={f.url} onClick={(e) => (e.preventDefault(), void openExternal(f.url!))}>
+                {f.text || f.url}
+              </a>
+            ) : (
+              <span>{f.text}</span>
+            )}
+          </span>
+        </span>
+      ))}
+    </>
   );
 }
