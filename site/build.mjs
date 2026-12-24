@@ -206,6 +206,7 @@ const demoBlock = `
   <div class="demo-tabs" role="tablist" aria-label="Demos">
     <button role="tab" aria-selected="true" data-src="/assets/demo/plan.mp4" data-poster="/assets/demo/plan.jpg" data-label="Creating a story with ⌘K and dragging cards across the board">${I.board}<span>Plan on the board</span></button>
     <button role="tab" aria-selected="false" data-src="/assets/demo/find.mp4" data-poster="/assets/demo/find.jpg" data-label="Opening a story by its ID and an epic by name from the command palette">${I.search}<span>Find with ⌘K</span></button>
+    <button role="tab" aria-selected="false" data-src="/assets/demo/agents.mp4" data-poster="/assets/demo/agents.jpg" data-label="An AI agent moves a story to In Progress, comments, adds sub tasks and finishes it, then its history shows every step">${I.bot}<span>Track your AI agent</span></button>
     <button role="tab" aria-selected="false" data-src="/assets/demo/sketch.mp4" data-poster="/assets/demo/sketch.jpg" data-label="Sketching a quick flow inside a note">${I.pen}<span>Sketch in notes</span></button>
   </div>
   <div class="demo-screen">
@@ -233,7 +234,7 @@ const FEATURES = [
   [I.note, 'Notes next to the work', 'A block editor for specs and meeting notes. Link any story with @, export to Markdown or PDF.'],
   [I.pen, 'Draw in your notes', 'Type /drawing to sketch a screen, a flow or a diagram, right where you write.'],
   [I.search, 'Find anything with ⌘K', 'Jump to WEB-12, an epic or a note, run a command, or create a story just by typing its title.'],
-  [I.bot, 'Ready for AI agents', 'A built-in CLI and MCP server, so Claude and other agents can read and update your board.'],
+  [I.bot, 'See what your AI agent did', 'A built-in CLI and MCP server. Agents move cards, comment on what they did, and every change shows in the story’s history under their name.'],
 ];
 
 const FAQ = [
@@ -362,13 +363,22 @@ export function activate(ctx) {
 <section class="section alt" id="agents">
   <div class="wrap split">
     <div>
-      <h2>Let your agent update the board.</h2>
-      <p class="lead">Boardpond comes with a command line tool and an MCP server. Ask Claude, Cursor or any agent to file a bug, move a story or plan an epic, and watch it appear on the board.</p>
+      <h2>Watch your agent work.<br>See what it did.</h2>
+      <p class="lead">Boardpond comes with a command line tool and an MCP server. Ask Claude, Cursor or any agent to pick a task, and follow along on the board.</p>
+      <ul class="plugin-points">
+        <li>${I.board}<span><b>Live on your board</b> The agent moves the card to In Progress, splits it into sub tasks and moves it to Done. You see each step within a second.</span></li>
+        <li>${I.note}<span><b>It says what it did</b> Every move comes with a comment: why it moved the card, what changed and how it was checked. Comments are Markdown.</span></li>
+        <li>${I.layers}<span><b>A history for every story</b> When it changed, what changed, and who: you, Claude Code, Cursor or another agent.</span></li>
+      </ul>
     </div>
     <pre class="term" aria-label="Terminal example"><code><span class="muted">$</span> claude mcp add boardpond -- boardpond mcp
-<span class="muted">$</span> boardpond story add "Fix the login redirect" \\
-    --project WEB --type bug --priority high
-<span class="ok">✓</span> Created WEB-13 in To Do</code></pre>
+<span class="muted">$</span> boardpond story move WEB-4 done \\
+    --comment "Fixed: the form rejects bad emails"
+<span class="ok">✓</span> Moved WEB-4 to Done
+<span class="muted">$</span> boardpond story history WEB-4
+<span class="muted">10:12</span>  Claude Code  status: In Progress → Done
+<span class="muted">10:04</span>  Claude Code  status: To Do → In Progress
+<span class="muted">09:58</span>  You          created</code></pre>
   </div>
 </section>
 

@@ -3,9 +3,10 @@
  * Records the demo videos for the website from the real app.
  *
  *   pnpm dev                                  # in another terminal (http://localhost:1420)
- *   node site/tools/record-demos.mjs [scene]  # all scenes, or one: plan | find | sketch
+ *   node site/tools/record-demos.mjs [scene]  # all scenes, or one: plan | find | agents | sketch
  *   node site/tools/record-demos.mjs screenshot   # docs/screenshot.png for the README
  *   node site/tools/record-demos.mjs og           # site/assets/og.png, the social card
+ *   node site/tools/record-demos.mjs gifs         # docs/*.gif for the README, from the recorded videos
  *
  * Needs Google Chrome and ffmpeg. Each scene starts from a fresh browser profile, so the
  * app opens on its sample "Website" project. Videos go to site/assets/demo/<scene>.mp4,
@@ -207,6 +208,40 @@ const scenes = {
     await a.sleep(2600);
   },
 
+  /** An AI agent works a story: moves it, comments, adds sub tasks, finishes it. Then its history. */
+  async agents(a) {
+    // Changes are made the way the CLI / MCP server makes them: through the store, as the agent.
+    const agent = (js) =>
+      a.evaluate(`(() => {
+        const s = window.__pb.getState();
+        const d = s.data;
+        const p = d.projects.find((x) => x.id === d.settings.activeProjectId);
+        const st = d.stories.find((x) => x.projectId === p.id && x.title === 'Contact form does not validate email');
+        const col = (k) => p.columns.find((c) => c.kind === k).id;
+        s.setActor({ kind: 'agent', name: 'Claude Code' });
+        ${js}
+        s.setActor({ kind: 'user' });
+      })()`);
+    await a.sleep(1200);
+    await agent(`s.moveStory(st.id, col('doing'), 1e9); s.addComment(st.id, "Picking this up. Plan: check the email in the form and in \\\`POST /api/contact\\\`, then tests.");`);
+    await a.sleep(1500);
+    await a.click('.card', 'Contact form does not validate email');
+    await a.sleep(900);
+    await a.evaluate(`document.querySelector('.activity').scrollIntoView({ block: 'end', behavior: 'smooth' })`);
+    await a.sleep(1400);
+    await agent(`['Check the email in the form', 'Check it on the server', 'Write tests'].forEach((t) => s.createStory(p.id, { title: t, parentId: st.id, columnId: col('todo') }));`);
+    await a.sleep(1300);
+    await agent(`d.stories.filter((x) => x.parentId === st.id).forEach((x) => s.moveStory(x.id, col('done'), 1e9));`);
+    await a.sleep(900);
+    await agent(`s.addComment(st.id, "**Done.** The form and \\\`POST /api/contact\\\` now reject bad emails.\\n- [x] 9 tests pass\\n- [x] Checked in Safari and Chrome"); s.moveStory(st.id, col('done'), 1e9);`);
+    await a.evaluate(`document.querySelector('.activity').scrollIntoView({ block: 'end', behavior: 'smooth' })`);
+    await a.sleep(2200);
+    await a.click('.activity .segmented button', 'History');
+    await a.sleep(400);
+    await a.evaluate(`(() => { const el = document.querySelector('.story-panel .panel-scroll'); el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }); })()`);
+    await a.sleep(3500);
+  },
+
   /** A note with a quick drawing. */
   async sketch(a) {
     await a.key('3', { meta: true });
@@ -327,7 +362,19 @@ async function ogImage() {
   }
 }
 
+/** README GIFs, made from the recorded videos (12 fps, 860 px wide, one shared palette per GIF). */
+function gifs() {
+  const DOCS = join(OUT, '..', '..', '..', 'docs');
+  for (const [scene, name] of [['find', 'command-palette'], ['agents', 'agents']]) {
+    const out = join(DOCS, `${name}.gif`);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', join(OUT, `${scene}.mp4`), '-vf',
+      'fps=12,scale=860:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle', out]);
+    console.log(`gif → ${out}`);
+  }
+}
+
 const only = process.argv[2];
 if (only === 'og') await ogImage();
+else if (only === 'gifs') gifs();
 else if (only === 'screenshot') await screenshot();
 else for (const name of only ? [only] : Object.keys(scenes)) await record(name);

@@ -59,7 +59,8 @@ Get the latest version for your computer:
 - Light and dark themes.
 - Back up all your data to a JSON file and import it again.
 - Install plugins to add new pages and actions (see [PLUGINS.md](PLUGINS.md)).
-- Use it from the terminal or from AI agents like Claude through the built-in CLI and MCP server.
+- Use it from the terminal or from AI agents like Claude through the built-in CLI and MCP server. Agents comment on what they did, and every story keeps a history of who changed what (you or which agent).
+- Comment on stories in Markdown.
 - Press `⌘K` (or click Search in the sidebar) to find any story, epic or note, jump anywhere, or create something by just typing its title.
 - Handy shortcuts: `N` creates something new, `/` searches, `⌘1`/`⌘2`/`⌘3` switch between Board, Epics and Notes.
 
@@ -128,7 +129,11 @@ boardpond story move APP-1 doing
 boardpond story list --project APP --json
 ```
 
-See [AGENTS.md](AGENTS.md) for agent rules. Data from the browser version stays in browser storage, so the CLI can't see it.
+Every change an agent makes shows in the story's **History** under its name, and agents leave a comment each time they move a card:
+
+<p align="center"><img src="docs/agents.gif" alt="An AI agent moves a story to In Progress, comments its plan, adds sub tasks, finishes and comments what it did; the History tab lists each step with who made it." width="720"></p>
+
+Settings → Command line & AI agents has instructions to paste into `CLAUDE.md` / `AGENTS.md`; the MCP server sends the same guide to agents when they connect. See [AGENTS.md](AGENTS.md) for agent rules. Data from the browser version stays in browser storage, so the CLI can't see it.
 
 **How it works:** all CLI logic is TypeScript in `packages/cli`, built on `packages/core`, the same code the app uses. It's bundled to `apps/web/src-tauri/cli/boardpond.js` and compiled into the executable. `src-tauri/src/cli.rs` runs it on QuickJS (`rquickjs`, about 1 MB) and gives it files, stdin/stdout and environment variables. During development, `pnpm cli:build && pnpm cli <command>` runs the same code on Node.js.
 
