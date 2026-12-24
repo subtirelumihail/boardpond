@@ -4,7 +4,7 @@ export interface Parsed {
 }
 
 /** Minimal parser: `--flag value`, `--flag=value`, boolean `--flag`, `--` ends flags. */
-const BOOLEAN = new Set(['json', 'yes', 'archived', 'all', 'help', 'h', 'no-subtasks']);
+const BOOLEAN = new Set(['json', 'yes', 'archived', 'all', 'help', 'h', 'no-subtasks', 'full']);
 
 export function parseArgs(argv: string[]): Parsed {
   const positional: string[] = [];

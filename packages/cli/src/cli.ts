@@ -196,6 +196,31 @@ function storyOut(c: Ctx, st: Story) {
   };
 }
 
+/** What `story list` returns by default: enough to pick a story, without descriptions (they can be long). */
+function storyBrief(c: Ctx, st: Story) {
+  const project = c.s.data.projects.find((p) => p.id === st.projectId);
+  const col = project?.columns.find((x) => x.id === st.columnId);
+  const epic = st.epicId ? c.s.data.epics.find((e) => e.id === st.epicId) : undefined;
+  const parent = st.parentId ? c.s.data.stories.find((x) => x.id === st.parentId) : undefined;
+  const subs = c.s.data.stories.filter((x) => x.parentId === st.id && !x.archivedAt);
+  const doneCols = new Set(project?.columns.filter((x) => x.kind === 'done').map((x) => x.id));
+  return {
+    id: storyKey(project, st),
+    title: st.title,
+    column: col?.name ?? null,
+    status: col?.kind ?? null,
+    type: st.type,
+    priority: st.priority,
+    labels: project?.labels.filter((l) => st.labelIds.includes(l.id)).map((l) => l.name) ?? [],
+    epic: epic?.name ?? null,
+    parent: parent ? storyKey(project, parent) : null,
+    subtasks: subs.length ? { done: subs.filter((x) => doneCols.has(x.columnId)).length, total: subs.length } : null,
+    comments: c.s.data.comments.filter((x) => x.storyId === st.id).length,
+    dueDate: st.dueDate,
+    archived: !!st.archivedAt,
+  };
+}
+
 /** `--comment "…"` on move/update: why the story changed and what was done, as a comment by the same actor. */
 function addMoveComment(c: Ctx, storyId: string) {
   const text = flag(c, 'comment');
@@ -435,6 +460,17 @@ const commands: Record<string, Record<string, Handler>> = {
       // board order: project, column, position
       const colIdx = (s: Story) => c.s.data.projects.find((p) => p.id === s.projectId)!.columns.findIndex((x) => x.id === s.columnId);
       list = [...list].sort((a, b) => a.projectId.localeCompare(b.projectId) || colIdx(a) - colIdx(b) || a.order - b.order);
+      const limit = flag(c, 'limit');
+      if (limit !== undefined) {
+        const n = Number(limit);
+        if (!Number.isInteger(n) || n < 1) fail('--limit must be a whole number above 0');
+        list = list.slice(0, n);
+      }
+      // JSON is short by default (no descriptions or sub task lists) to keep an agent's context small; --full gives everything.
+      if (c.json && !has(c, 'full')) {
+        print(c, list.map((s) => storyBrief(c, s)), () => '');
+        return;
+      }
       const out = list.map((s) => storyOut(c, s));
       print(c, out, () => (out.length ? out.map(storyLine).join('\n') : 'No stories.'));
     },

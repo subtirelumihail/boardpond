@@ -11,6 +11,7 @@ Where to find the command:
 - Always pass `--json` and parse the output. Errors print `{"error": "..."}` and exit with code 1.
 - Start with `boardpond project list --json` to find project keys. Pass `--project KEY` to every command unless only one project exists.
 - Story IDs look like `WEB-12`. They are assigned automatically and never reused.
+- `story list --json` is short on purpose: id, title, column, status, type, priority, labels, epic, parent, `subtasks {done, total}`, comment count, due date. No descriptions. Filter it, cap it with `--limit N`, and use `story show` for the one story you work on. `--full` returns every field (much more output).
 - Comment on a story with `story comment WEB-12 "text"`. `story show` lists comments, and `story history WEB-12` shows who changed what and when.
 - Changes you make are recorded in the story's history under your name. Claude Code and Gemini CLI are recognised on their own; otherwise pass `--as "Agent name"` or set `BOARDPOND_ACTOR`. Through MCP, the client's name is used.
 - Columns can be named (`"In Progress"`) or given by type: `backlog`, `todo`, `doing`, `done`.
@@ -34,7 +35,7 @@ Where to find the command:
 ```bash
 boardpond project list --json
 boardpond project show APP --json                         # columns, labels, counts
-boardpond story list --project APP --column doing --json
+boardpond story list --project APP --column doing --json   # short; add --limit 20, or --full for every field
 boardpond story show APP-3 --json
 boardpond story add "Title" --project APP --column todo --type bug --priority high \
   --labels "Backend" --epic "Onboarding" --description "## Context\nWhat happened…"

@@ -26,6 +26,10 @@ STORIES
   story list [--project KEY] [--column "In Progress"] [--epic "Epic name"|none]
              [--label Frontend] [--priority high] [--search text] [--archived | --all]
              [--parent WEB-12|none]           (sub tasks of a story / only top-level stories)
+             [--limit N] [--full]
+      With --json each story is short (id, title, column, status, type, priority, labels,
+      epic, parent, subtasks {done, total}, comments count, dueDate, archived), so agents
+      don't spend context on descriptions. --full returns everything, like story show.
   story show WEB-12
       Includes "attachments": [{name, type, size, path}] (path = the file on disk, readable by agents)
       and "comments".
