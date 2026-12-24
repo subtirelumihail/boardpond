@@ -1,4 +1,4 @@
-import { Archive, ArrowDownUp, ArrowLeft, ArrowRight, CircleDot, Pencil, Plus, Trash2, ListPlus } from 'lucide-react';
+import { Archive, ArrowDownUp, ArrowLeft, ArrowRight, CircleDot, FoldHorizontal, Pencil, Plus, Trash2, ListPlus, UnfoldHorizontal } from 'lucide-react';
 import { COLUMN_SORTS, isSorted, type Column, type ColumnKind, type ColumnSortBy, type Project } from '@boardpond/core';
 import { actions } from '../../store';
 import { useUi } from '../../ui';
@@ -93,6 +93,9 @@ export function columnMenu(project: Project, columnId: string): MenuSpec[] {
     { label: 'Add story', icon: <Plus size={14} />, onSelect: () => useUi.setState({ newStory: { columnId } }) },
     { type: 'separator' },
     { label: 'Rename', icon: <Pencil size={14} />, onSelect: () => startRenameColumn(columnId) },
+    col.collapsed
+      ? { label: 'Expand column', icon: <UnfoldHorizontal size={14} />, onSelect: () => a.updateColumn(project.id, columnId, { collapsed: false }) }
+      : { label: 'Collapse column', icon: <FoldHorizontal size={14} />, onSelect: () => a.updateColumn(project.id, columnId, { collapsed: true }) },
     {
       label: 'Status type',
       icon: <CircleDot size={14} />,

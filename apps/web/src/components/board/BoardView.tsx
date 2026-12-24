@@ -13,7 +13,7 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { Archive, ArrowDownUp, Columns3, CornerLeftUp, Inbox, List, MoreHorizontal, Plus, Settings2 } from 'lucide-react';
+import { Archive, ArrowDownUp, Columns3, CornerLeftUp, FoldHorizontal, Inbox, List, MoreHorizontal, Plus, Settings2 } from 'lucide-react';
 import { filterStories, groupWithParents, isSorted, orderBetween, sortByOrder, sortColumnStories, storyKey, type Column, type Project, type Story } from '@boardpond/core';
 import { actions, useApp, useAppShallow } from '../../store';
 import { handleStoryClick, openProjectSettings, useFilters, useUi } from '../../ui';
@@ -247,6 +247,22 @@ function BoardColumn({ column, project, ids, byId }: { column: Column; project: 
     setTitle('');
   };
 
+  if (column.collapsed)
+    return (
+      // Still a drop target: drop a card on the strip to move it into the column.
+      <section
+        ref={setNodeRef}
+        className={cx('column', 'collapsed', isOver && 'over')}
+        onClick={() => actions().updateColumn(project.id, column.id, { collapsed: false })}
+        title={`${column.name}: ${ids.length} ${ids.length === 1 ? 'story' : 'stories'}. Click to expand`}
+        {...contextMenu(() => columnMenu(project, column.id))}
+      >
+        <ColumnDot column={column} />
+        <span className="column-count">{ids.length}</span>
+        <span className="column-vname">{column.name}</span>
+      </section>
+    );
+
   return (
     <section className={cx('column', isOver && 'over')}>
       <div className="column-header" {...contextMenu(() => columnMenu(project, column.id))}>
@@ -264,6 +280,14 @@ function BoardColumn({ column, project, ids, byId }: { column: Column; project: 
           </button>
         )}
         <span className="column-count">{ids.length}</span>
+        <button
+          className="icon-btn sm column-fold"
+          onClick={() => actions().updateColumn(project.id, column.id, { collapsed: true })}
+          title="Collapse column"
+          aria-label={`Collapse ${column.name}`}
+        >
+          <FoldHorizontal size={14} />
+        </button>
         <button
           className="icon-btn sm column-more"
           onClick={(e) => openContextMenu(e.currentTarget, columnMenu(project, column.id))}

@@ -19,6 +19,8 @@ export interface Column {
   name: string;
   kind: ColumnKind;
   sort?: ColumnSort | null;
+  /** Shown as a narrow strip on the board (name and count). */
+  collapsed?: boolean;
 }
 
 export interface Label {
