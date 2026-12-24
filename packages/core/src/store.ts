@@ -192,7 +192,11 @@ export function createAppStore(storage: StorageAdapter, opts: { key?: string; sa
           console.error('[boardpond] failed to load data', err);
         }
         set({ data, hydrated: true });
-        if (data.projects.length === 0 && seed) seed(get());
+        if (data.projects.length === 0 && seed) {
+          seed(get());
+          // The sample project's set-up steps aren't history: each story starts with just "created".
+          set((st) => ({ data: { ...st.data, history: st.data.history.filter((h) => h.action === 'created') } }));
+        }
       },
 
       flush: writeNow,
