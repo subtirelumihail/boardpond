@@ -15,10 +15,12 @@ import { isTauri, isMac } from './platform/env';
 import { initPlugins } from './plugins/host';
 import { cleanUpAttachments } from './platform/attachments';
 import { installLinkHandler } from './platform/links';
+import { guardFileDrops } from './lib/editorFiles';
 
 if (isTauri) document.documentElement.classList.add('tauri');
 if (isMac) document.documentElement.classList.add('mac');
 installLinkHandler();
+guardFileDrops();
 
 void appStore
   .getState()

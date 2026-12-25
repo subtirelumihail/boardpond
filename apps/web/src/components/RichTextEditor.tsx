@@ -9,7 +9,7 @@ import { useResolvedTheme } from '../theme';
 import { cx } from '../lib/format';
 import { editorSchema, ReferenceMenu } from './references';
 import { EditorToolbar } from './EditorToolbar';
-import { fileToDataUrl, pasteHandler } from '../lib/editorFiles';
+import { fileDropProps, fileToDataUrl, pasteHandler } from '../lib/editorFiles';
 
 /** Text-only descriptions (older data, or Markdown written by the CLI) are parsed into rich blocks. */
 function initialBlocks(value: RichText): PartialBlock[] | undefined {
@@ -167,6 +167,7 @@ export function RichTextEditor({ docKey, value, onChange, placeholder = 'Add a d
       className={cx('rich', active && 'active', confirm && dirty && 'dirty', className)}
       onFocus={() => setActive(true)}
       onMouseDown={() => setActive(true)}
+      {...fileDropProps(editor)}
       onKeyDown={(e) => {
         if (confirm && e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
           e.preventDefault();
