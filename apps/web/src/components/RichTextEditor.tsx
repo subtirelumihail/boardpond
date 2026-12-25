@@ -9,15 +9,7 @@ import { useResolvedTheme } from '../theme';
 import { cx } from '../lib/format';
 import { editorSchema, ReferenceMenu } from './references';
 import { EditorToolbar } from './EditorToolbar';
-
-export function fileToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(String(r.result));
-    r.onerror = () => reject(r.error);
-    r.readAsDataURL(file);
-  });
-}
+import { fileToDataUrl, pasteHandler } from '../lib/editorFiles';
 
 /** Text-only descriptions (older data, or Markdown written by the CLI) are parsed into rich blocks. */
 function initialBlocks(value: RichText): PartialBlock[] | undefined {
@@ -71,6 +63,7 @@ export function RichTextEditor({ docKey, value, onChange, placeholder = 'Add a d
       schema: editorSchema,
       initialContent: initialBlocks(value),
       uploadFile: fileToDataUrl,
+      pasteHandler,
       placeholders: { emptyDocument: placeholder, default: "Type '/' for commands, '@' to link a story, epic or note" },
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -9,7 +9,7 @@ import { openContextMenu } from '../ui/ContextMenu';
 import { blocksToPlainText, type AnyBlock } from '../../lib/blocks';
 import { relativeTime, cx } from '../../lib/format';
 import { useResolvedTheme } from '../../theme';
-import { fileToDataUrl } from '../RichTextEditor';
+import { fileToDataUrl, pasteHandler } from '../../lib/editorFiles';
 import { noteSchema, ReferenceMenu } from '../references';
 import { drawingSlashItem } from './drawing';
 import { exportNoteMarkdown, exportNotePdf, noteContextMenu } from '../../lib/noteActions';
@@ -26,6 +26,7 @@ export function NoteEditor({ note, project }: { note: Note; project: Project }) 
       schema: noteSchema,
       initialContent: note.content.length ? (note.content as PartialBlock[]) : undefined,
       uploadFile: fileToDataUrl,
+      pasteHandler,
     },
     [note.id],
   );
