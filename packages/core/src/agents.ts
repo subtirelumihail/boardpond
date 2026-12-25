@@ -17,6 +17,19 @@ ${mcp ? 'Use the boardpond MCP tools.' : `Use the \`${cmd}\` command. Run \`${cm
 - Columns can be named ("In Progress") or given by status: backlog, todo, doing, done.
 - ${t('list_stories', 'story list')} is short on purpose (no descriptions). Filter it (column, epic, label, search) and use ${t('get_story', 'story show WEB-12')} for the story you work on: it has the description, sub tasks, attachments and comments.
 - Descriptions and comments are Markdown, and the app renders it: use headings, **bold**, \`code\`, code blocks, - lists and - [ ] checklists to keep them easy to scan. Link other items like [WEB-12](#pb:story/WEB-12), [Payments](#pb:epic/Payments) or [Ideas](#pb:note/Ideas): they show as clickable chips.
+- Sub tasks are stories with a parent (one level deep). ${t('get_story', 'story show')} lists them under \`subtasks\`.
+- Files attached to a story (screenshots, documents) are listed under \`attachments\` with a \`path\` you can open and read. Look at them: a bug's screenshot often explains it. Attaching files is done in the app.
+- Dates are YYYY-MM-DD. It's safe to make changes while the app is open; never edit Boardpond's data file by hand.
+
+### Finding work
+- Filter instead of reading everything: ${mcp ? '`list_stories` with `column`, `epic`, `label`, `priority`, `search`, `parent` and `limit`' : `\`${cmd} story list --column todo --limit 20\`, \`--epic "Payments"\`, \`--label Backend\`, \`--priority high\`, \`--search "login"\`, \`--parent WEB-12\``}.
+- ${t('list_epics', 'epic list')} shows each epic with its progress; ${t('get_project', 'project show KEY')} shows the columns and labels.
+
+### Creating stories
+- Title: what needs to happen, short ("Fix login redirect after sign-up"), not how.
+- Type: task, bug, feature or improvement. Priority: none, low, medium, high or urgent (leave it unset unless it's clear).
+- Labels and epics: reuse existing ones (check ${t('get_project', 'project show KEY')} and ${t('list_epics', 'epic list')} first). Unknown labels are created, so avoid near-duplicates like "backend" next to "Backend".
+- Description: the context and what "done" means. For a bug: steps to reproduce, what happens, what should happen. Link related stories with #pb links.
 
 ### When you work on a story
 1. Read it with ${t('get_story', 'story show WEB-12')}, including its comments: they may hold my answers or earlier notes.
