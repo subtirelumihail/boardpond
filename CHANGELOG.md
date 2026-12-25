@@ -7,6 +7,15 @@ Add new entries under **Unreleased** as you go. `pnpm release <version>` moves t
 
 ## [Unreleased]
 
+### Added
+- Settings shows how to connect Boardpond's MCP server to each AI tool: Claude Code, Codex, Cursor, Gemini CLI, VS Code, Windsurf, Claude Desktop, or any other, each with a Copy button.
+- The agent instructions in Settings are longer (finding work, writing stories, sub tasks, attachments), with Expand and Copy buttons. AI tools connected over MCP get the same text.
+
+### Fixed
+- Pasting formatted text (from a web page or a document) into notes and descriptions keeps bold, italic, links and lists.
+- Images and files can be dropped into notes and story or epic descriptions.
+- A file dropped anywhere else no longer opens over the app.
+
 ## [0.3.1] - 2026-12-24
 
 ### Fixed
