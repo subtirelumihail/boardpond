@@ -1192,10 +1192,21 @@ kbd { font-family: var(--font); font-size: 11.5px; min-width: 20px; display: inl
 /* ---------- Settings: MCP setup per agent, agent instructions ---------- */
 .cli-block { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
 .cli-block > .form-hint { margin: 0; }
-.mcp-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; border-radius: 9px; background: color-mix(in srgb, var(--text) 5%, transparent); align-self: flex-start; }
-.mcp-tab { border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: 12.5px; padding: 5px 10px; border-radius: 7px; cursor: pointer; }
+.mcp-card { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow: hidden; }
+.mcp-tabs {
+  display: flex; justify-content: space-between; gap: 0; padding: 0 6px; border-bottom: 1px solid var(--border);
+  overflow-x: auto; scrollbar-width: none; background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+.mcp-tabs::-webkit-scrollbar { display: none; }
+.mcp-tab {
+  flex: 0 0 auto; position: relative; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 12.5px;
+  padding: 10px 7px 9px; cursor: pointer; white-space: nowrap; transition: color .12s;
+}
 .mcp-tab:hover { color: var(--text); }
-.mcp-tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); font-weight: 550; }
+.mcp-tab.active { color: var(--text); font-weight: 600; }
+.mcp-tab.active::after { content: ''; position: absolute; left: 5px; right: 5px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--accent); }
+.mcp-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 6px; }
+.mcp-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
 .mcp-step { display: flex; flex-direction: column; gap: 6px; }
 .mcp-step-head { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-2); }
 .mcp-step-head > span:first-child { flex: 1; min-width: 0; }

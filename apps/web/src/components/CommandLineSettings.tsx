@@ -143,17 +143,21 @@ function McpSetup({ cmd, exe }: { cmd: string; exe: string }) {
     <div className="cli-block">
       <div className="cli-copy-label">Connect an AI agent (MCP server)</div>
       <p className="form-hint">The agent then sees your boards as tools, and the instructions below come with them.</p>
-      <div className="mcp-tabs" role="tablist">
-        {setups.map((x) => (
-          <button key={x.id} role="tab" aria-selected={x.id === setup.id} className={cx('mcp-tab', x.id === setup.id && 'active')} onClick={() => setTab(x.id)}>
-            {x.name}
-          </button>
-        ))}
+      <div className="mcp-card">
+        <div className="mcp-tabs" role="tablist">
+          {setups.map((x) => (
+            <button key={x.id} role="tab" aria-selected={x.id === setup.id} className={cx('mcp-tab', x.id === setup.id && 'active')} onClick={() => setTab(x.id)}>
+              {x.name}
+            </button>
+          ))}
+        </div>
+        <div className="mcp-body" role="tabpanel">
+          {setup.steps.map((st) => (
+            <Snippet key={st.label} label={st.label} code={st.code} />
+          ))}
+          {setup.note && <p className="form-hint mcp-note">{setup.note}</p>}
+        </div>
       </div>
-      {setup.steps.map((st) => (
-        <Snippet key={st.label} label={st.label} code={st.code} />
-      ))}
-      {setup.note && <p className="form-hint mcp-note">{setup.note}</p>}
     </div>
   );
 }
