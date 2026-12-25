@@ -1,6 +1,6 @@
 [package]
 name = "boardpond"
-version = "0.3.1"
+version = "0.4.0"
 license = "MIT"
 description = "Local-first project board with notes"
 edition = "2021"
